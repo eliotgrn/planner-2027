@@ -1,8 +1,8 @@
 # Planner 2027
 
-Appli web installable (tablette, téléphone, ordinateur), sans serveur. Le site est dans `docs/`, servi par GitHub Pages (branche `main`, dossier `/docs`).
+Appli web installable (tablette, téléphone, ordinateur), avec synchro entre appareils. Le site est dans `docs/`, servi par GitHub Pages (branche `main`, dossier `/docs`).
 
-- Les données restent sur l'appareil. Aucune donnée personnelle dans ce dépôt, qui est public.
+- Les données sont enregistrées sur l'appareil, puis synchronisées par `server/worker.js` (Worker Cloudflare `planner-2027-api`, base D1 liée sous `DB`). Aucune donnée personnelle dans ce dépôt, qui est public.
 - À chaque mise à jour, changer `V` dans `docs/sw.js`.
 - Tests : `node tests/essai.cjs` (Chrome requis).
 - Crédits des images : dans l'appli, Tout > Réglages.

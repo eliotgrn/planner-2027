@@ -2,6 +2,8 @@
 
 Sur l'appareil, `localStorage["pl:data"]` : `{ collection: { id: document } }`. Fichier de sauvegarde : `{ app: "planner", date, data }`, même forme.
 
+Sur le compte : table `items(uid, col, id, data, maj, del)`, un document JSON par ligne, `maj` = version en ms.
+
 | Collection | Id | Contenu |
 |---|---|---|
 | `p_ev` | libre | Événement : `t` titre, `c` espace, `d` jour, `s`/`e` minutes depuis minuit, `j` journée entière, `df` dernier jour, `r` répétition (`''`, `j` jour, `o` jours ouvrés, `s` semaine, `s2` deux semaines, `m` mois, `a` an), `fin` dernière date, `ex` dates sautées, `l` lieu, `n` notes |
