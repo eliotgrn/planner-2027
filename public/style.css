@@ -159,3 +159,4 @@ nav button{white-space:nowrap}@media(min-width:1081px){nav.gl{width:88px}nav but
 #verre svg{width:100%;max-width:122px;height:calc(100% + 40px)}#tasks{max-height:164px}
 @media(min-width:1081px){.row .card{min-height:0}.air{height:max(84px,calc(100dvh - 684px))}}
 @media(min-width:1081px) and (max-width:1340px){.row{grid-template-columns:1.2fr 1.35fr .95fr 1.1fr 1.15fr}.row .card{padding-inline:14px}.figb{width:52%}.figb .fig{height:calc(100% + 44px)}.txt strong{font-size:22px}#torS{font-size:12.5px}.pm button{width:38px}.row h2{font-size:15px}.row .top .sm{white-space:nowrap}}
+.strip .now[aria-pressed=true] b{color:#fff;font-weight:500}
