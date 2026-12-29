@@ -31,6 +31,19 @@ export default {
         await env.DB.batch([q("INSERT INTO sessions (token, uid, expire) VALUES (?, ?, ?)", cle, us.id, now + JOURS * 864e5), q("DELETE FROM sessions WHERE expire < ?", now)]);
         return rep({ ok: true, cle });
       }
+      if (u.pathname === "/motdepasse" && req.method === "POST") {
+        /* code à usage unique, enregistré haché et daté dans la table codes */
+        const mdp = String(corps.mdp || ""), code = String(corps.code || "").toUpperCase().replace(/[^A-Z0-9]/g, ""), ip = req.headers.get("cf-connecting-ip") || "?";
+        if (mdp.length < 8 || mdp.length > 500) return non("court", 400);
+        const es = await q("SELECT COUNT(*) AS n, SUM(ip = ?) AS moi FROM essais WHERE t > ?", ip, now - 9e5).first();
+        if ((es.moi || 0) >= 10 || es.n >= 40) return non("trop", 429);
+        const h = hex(await crypto.subtle.digest("SHA-256", enc.encode(code)));
+        const c = await q("DELETE FROM codes WHERE h = ? AND expire > ? RETURNING uid", h, now).first();
+        if (!c) { await q("INSERT INTO essais (ip, t) VALUES (?, ?)", ip, now).run(); return non("code", 401); }
+        const sel = hex(crypto.getRandomValues(new Uint8Array(16))), cle = hex(crypto.getRandomValues(new Uint8Array(32)));
+        await env.DB.batch([q("UPDATE users SET hash = ?, salt = ? WHERE id = ?", await hache(mdp, sel, +(env.ITER || 100000)), sel, c.uid), q("INSERT INTO sessions (token, uid, expire) VALUES (?, ?, ?)", cle, c.uid, now + JOURS * 864e5)]);
+        return rep({ ok: true, cle });
+      }
       const cle = (req.headers.get("authorization") || "").replace(/^Bearer /, "");
       const s = /^[a-f0-9]{64}$/.test(cle) && await q("SELECT uid, expire FROM sessions WHERE token = ?", cle).first();
       if (!s || s.expire < now) return non("session", 401);

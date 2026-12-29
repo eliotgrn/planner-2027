@@ -55,8 +55,9 @@
   setInterval(()=>{if(!document.hidden)tour()},10000);
   document.addEventListener("visibilitychange",()=>tour());addEventListener("online",()=>tour());addEventListener("pageshow",()=>tour());
 
+  async function entrer(route,body){const j=await api("POST",route,body);sy={...neuf(),cle:j.cle,debut:1};saveSy();pub("busy");await tour()}
   window.SYNC={relie:()=>!!sy.cle,mode:()=>mode,abonner(f){subs.add(f)},maintenant:tour,
-    async connexion(email,mdp){const j=await api("POST","/connexion",{email,mdp});sy={...neuf(),cle:j.cle,debut:1};saveSy();pub("busy");await tour()},
+    connexion:(email,mdp)=>entrer("/connexion",{email,mdp}),motdepasse:(code,mdp)=>entrer("/motdepasse",{code,mdp}),
     async deconnexion(){await tour();if(Object.keys(sy.att).length||mode!=="ok")throw{code:"attente"};await api("POST","/deconnexion");store={};sy=neuf();save();saveSy();pub("");notify()}};
   window.DB={
     tout:c=>store[c]||{},
