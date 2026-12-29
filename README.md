@@ -1,8 +1,8 @@
 # Planner 2027
 
-Appli web installable (téléphone, tablette, ordinateur). Site statique dans `public/`, serveur dans `functions/`, base D1 `vie`.
+Appli web installable (tablette, téléphone, ordinateur), sans serveur. Le site est dans `docs/`, servi par GitHub Pages (branche `main`, dossier `/docs`).
 
-- Mise en ligne : Cloudflare Pages, projet `planner-2027`, dossier de sortie `public`, liaison D1 `DB`.
-- À chaque mise à jour, changer `V` dans `public/sw.js`.
-- Tests : `node tests/essai.cjs` (serveur local simulé, Chrome requis).
+- Les données restent sur l'appareil. Aucune donnée personnelle dans ce dépôt, qui est public.
+- À chaque mise à jour, changer `V` dans `docs/sw.js`.
+- Tests : `node tests/essai.cjs` (Chrome requis).
 - Crédits des images : dans l'appli, Tout > Réglages.

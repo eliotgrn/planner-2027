@@ -1,12 +1,12 @@
-/* Parcours complet sur le serveur simulé. node tests/essai.cjs [url] [dossier de captures] */
-const {chromium}=require(process.env.PLAYWRIGHT||'playwright');const U=process.argv[2]||'http://localhost:8787/',OUT=process.argv[3];
+/* Parcours complet sur le serveur simulé. node tests/essai.cjs [url] [dossier de captures] [sauvegarde à importer] */
+const {chromium}=require(process.env.PLAYWRIGHT||'playwright');const U=process.argv[2]||'http://localhost:8787/planner-2027/',OUT=process.argv[3],SAUV=process.argv[4];
 let ko=0;const ok=(n,c,x='')=>{if(!c)ko++;console.log(c?'ok  ':'KO  ',n,x)};
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome'});
 const ouvrir=async(w,h,t)=>{const c=await b.newContext({viewport:{width:w,height:h},hasTouch:!!t,isMobile:!!t,locale:'fr-FR',timezoneId:'Europe/Paris',serviceWorkers:'block'});const p=await c.newPage();p.setDefaultTimeout(5000);p.on('pageerror',e=>ok('erreur JS',false,e.message));await p.goto(U);await p.waitForSelector('#gate:not([hidden])');return p};
-const entrer=async p=>{await p.fill('#gm','test@exemple.fr');await p.fill('#gp','motdepasse');await p.click('#gb');await p.waitForSelector('#gate',{state:'hidden'});await p.waitForSelector('#sync[data-mode=ok]')};
+const entrer=async p=>{if(SAUV)await p.setInputFiles('#fi',SAUV);else{await p.fill('#gm','Test');await p.click('#g0');await p.evaluate(()=>DB.ecrire([['p_listes','rout',{l:[{i:'r0',t:'Un'},{i:'r1',t:'Deux'}]}],['p_listes','sup',{l:[{i:'s0',t:'Un'}]}],['p_listes','esp',{l:[{i:'club',t:'Club',k:'#e4ee6b'},{i:'perso',t:'Perso',k:'#ece6d8'}]}],['p_projets','x',{t:'Exemple',c:'perso',n:'',et:[],at:1}]]))}await p.waitForSelector('#gate',{state:'hidden'})};
 const lire=(p,c)=>p.evaluate(c=>Object.entries(DB.tout(c)),c);
 const A=await ouvrir(1440,900),B=await ouvrir(390,844,1);
-await A.fill('#gm','test@exemple.fr');await A.fill('#gp','mauvais-mdp');await A.click('#gb');await A.waitForFunction(()=>/incorrect/.test(ge.textContent));ok('mauvais mot de passe refusé',true);
+await A.setInputFiles('#fi',{name:'x.json',mimeType:'application/json',buffer:Buffer.from('{}')});await A.waitForFunction(()=>/pas une sauvegarde/.test(ge.textContent));ok('mauvais fichier refusé',true);
 await Promise.all([entrer(A),entrer(B)]);
 const vu=async(p,n)=>{const o=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);if(o>0)ok('débordement '+n,false,o);if(OUT){await p.waitForTimeout(1500);await p.screenshot({path:`${OUT}/${n}.png`})}};
 /* phrase */
@@ -32,10 +32,10 @@ await A.click('nav [data-v=finance]');const t0=await A.textContent('#tot');await
 /* tout */
 await A.click('nav [data-v=plus]');await vu(A,'A-taches');await A.click('[data-seg=projets]');await A.click('.leg [data-new=p]');await A.fill('#f-t','Projet test');await A.click('#df .w');const et=A.locator('section',{hasText:'Projet test'}).locator('[data-eta]');await et.fill('Étape 1');await et.press('Enter');await A.waitForTimeout(100);await A.locator('section',{hasText:'Projet test'}).locator('[data-et]').click();ok('projet et étape',(await lire(A,'p_projets')).some(x=>x[1].et?.[0]?.f===1));await vu(A,'A-projets');await A.click('[data-seg=bilan]');await vu(A,'A-bilan');await A.fill('[data-bl=bien]','Bonne semaine');await A.click('[data-seg=reglages]');await A.waitForTimeout(150);ok('bilan écrit',(await lire(A,'p_bilans')).length===1);await A.fill('[data-la=sup]','Zinc');await A.press('[data-la=sup]','Enter');await A.waitForTimeout(80);ok('liste modifiée',(await lire(A,'p_listes')).find(x=>x[0]==='sup')[1].l.at(-1).t==='Zinc');await vu(A,'A-reglages');
 await A.click('nav [data-v=jour]');await vu(A,'A-jour');
-/* synchro vers le téléphone, puis retour */
-await A.waitForTimeout(1600);await B.evaluate(()=>SYNC.maintenant());await B.waitForTimeout(500);ok('synchro A vers B',(await lire(B,'p_projets')).some(x=>x[1].t==='Projet test')&&(await B.textContent('#sup')).includes('Zinc'));
+/* copie vers le téléphone par fichier */
+const copie=await A.evaluate(()=>JSON.stringify({app:'planner',data:DB.export()}));await B.setInputFiles('#fi',{name:'s.json',mimeType:'application/json',buffer:Buffer.from(copie)});await B.waitForTimeout(500);ok('sauvegarde de A importée dans B',(await lire(B,'p_projets')).some(x=>x[1].t==='Projet test')&&(await B.textContent('#sup')).includes('Zinc'));
 await vu(B,'B-jour');await B.evaluate(()=>scrollTo(0,700));await vu(B,'B-jour2');await B.tap('nav [data-v=planning]');await vu(B,'B-planning');await B.tap('[data-pv=sem]');await vu(B,'B-semaine');await B.tap('nav [data-v=salle]');await vu(B,'B-salle');await B.tap('nav [data-v=finance]');await vu(B,'B-finance');await B.tap('nav [data-v=plus]');await vu(B,'B-taches');await B.tap('[data-seg=reglages]');await vu(B,'B-reglages');await B.tap('[data-seg=bilan]');await vu(B,'B-bilan');
-await B.context().setOffline(true);await B.tap('nav [data-v=jour]');await B.evaluate(()=>scrollTo(0,0));await B.fill('#q','Tâche hors ligne');await B.tap('#qf .w');await B.waitForTimeout(1500);ok('hors ligne',(await B.textContent('#sync')).includes('Hors ligne'));await B.context().setOffline(false);await B.waitForSelector('#sync[data-mode=ok]');await A.evaluate(()=>SYNC.maintenant());await A.waitForTimeout(500);ok('synchro B vers A',(await lire(A,'p_taches')).some(x=>x[1].t==='Tâche hors ligne'));
-await A.reload();await A.waitForSelector('#sync[data-mode=ok]');ok('toujours connecté après rechargement',await A.isHidden('#gate'));
-await B.tap('nav [data-v=plus]');await B.tap('[data-seg=reglages]');await B.tap('[data-act=out]');await B.tap('[data-act=out]');await B.waitForSelector('#gate:not([hidden])');ok("déconnexion efface l'appareil",await B.evaluate(()=>Object.keys(DB.export()).length===0));
+const av=await A.evaluate(()=>JSON.stringify(DB.export()));await A.reload();await A.waitForTimeout(400);ok('tout est gardé après rechargement',av===await A.evaluate(()=>JSON.stringify(DB.export()))&&await A.isHidden('#gate'));
+/* hors ligne */
+const C=await(await b.newContext()).newPage();await C.goto(U);await C.evaluate(()=>navigator.serviceWorker.ready);await C.waitForTimeout(1500);await C.context().setOffline(true);await C.reload();ok('ouverture hors ligne',await C.isVisible('#g0'));
 await b.close();console.log(ko?ko+' échec(s)':'Tout passe');process.exit(ko?1:0)})().catch(e=>{console.log('ARRÊT',e.message);process.exit(1)});function two(n){return String(n).padStart(2,'0')}
