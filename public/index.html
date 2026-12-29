@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Planner 2027</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#070c13">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Planner">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@200..700&display=swap"><link rel="stylesheet" href="style.css"></head>
+<body>
+<div id="bg" aria-hidden="true"></div><div id="veil"></div>
+<header><b id="hd"></b><button id="sync"><i></i><span></span></button></header>
+
+<main id="jour"><section class="hero"><p id="lead"></p><h1 id="hi"></h1>
+<form class="ask gl" id="qf"><input id="q" autocomplete="off" aria-label="Ajouter en une phrase" placeholder="Rendre le devoir jeudi 18h"><button class="pill w">Ajouter</button></form><p id="guess" aria-live="polite"></p></section>
+<div class="nav2" id="jn"></div><div class="river" id="river" aria-label="Ma journée"></div><section class="card gl list"><div class="top"><h2>Ma journée</h2><button class="sm mut" data-new="ev" style="min-height:32px">Ajouter</button></div><ol id="day"></ol></section>
+<div class="row"><section class="card gl"><div class="top"><h2>Priorités</h2><span class="sm mut" id="tn"></span></div><div id="tasks"></div><button class="sm mut" data-new="t" style="min-height:44px;text-align:left">Ajouter une tâche</button></section>
+<button class="card gl torso" id="tor" data-v="salle"></button>
+<section class="card gl"><div class="top"><h2>Routine du matin</h2><span class="sm mut" id="rn"></span></div><div class="prog" id="rb"></div><div id="rout"></div></section>
+<section class="card gl"><div class="top"><h2>Devenir meilleur</h2><button class="sm mut" id="hide" style="min-height:32px"></button></div><div id="self"></div><input class="line" id="good" aria-label="Le bien que j'ai fait aujourd'hui" placeholder="Qui as-tu rendu heureux ?"><div class="top" style="margin-top:6px"><h2>Compléments</h2><span class="sm mut" id="cn"></span></div><div class="chips" id="sup"></div></section></div>
+<section class="life gl" id="life" aria-label="Hygiène de vie"></section></main>
+
+<main id="planning" hidden><section class="ph"><h1 id="pt"></h1><button class="pill rnd gl" id="pp" aria-label="Période précédente">‹</button><button class="pill rnd gl" id="pn" aria-label="Période suivante">›</button><button class="pill gl" id="p0">Aujourd'hui</button><div class="seg gl" id="pm" role="group" aria-label="Vue"></div><button class="pill rnd gl" id="ps" aria-label="Rechercher"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="display:block;margin:auto"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg></button><button class="pill w" id="pa" aria-label="Nouvel événement">Nouveau</button></section><input class="fld gl" id="pq" placeholder="Rechercher un événement ou une tâche" aria-label="Rechercher" style="margin-bottom:12px" hidden><div class="chips leg" id="leg"></div><section class="gl" id="cal"></section></main>
+
+<main id="salle" hidden><div class="lay"><section style="display:grid;gap:18px"><div class="nav2" id="sn"></div><h1 class="big" id="gt"></h1><p class="mut" id="gs" aria-live="polite"></p><div><div class="seg gl" id="span" role="group" aria-label="Période"></div></div><div class="chips"><button class="pill w" id="gdone" style="background:#f7f9fb"></button><button class="pill" id="run"></button></div></section>
+<div class="bods" id="bods" role="img" aria-label="Corps de face et de dos. Touche un muscle pour le cocher, ou utilise la liste."></div>
+<section class="card gl"><h2 id="st"></h2><div id="mus"></div></section></div><section class="card gl" style="margin-top:14px"><h2>Dernières séances et courses</h2><ul class="rows" id="gh"></ul></section></main>
+
+<main id="finance" hidden><section class="hero" style="max-width:none"><p>Mon avoir total</p><div class="money" id="tot"></div><p id="fl"></p></section><svg id="curve" role="img" aria-label="Avoir total prévu, semaine par semaine, jusqu'au 3 juillet"></svg>
+<div class="pay gl"><input id="amt" inputmode="decimal" autocomplete="off" placeholder="0 €" aria-label="Montant en euros"><input id="what" autocomplete="off" placeholder="C'est quoi ? (facultatif)" aria-label="C'est quoi ?"><span id="kinds" style="display:contents"></span></div><p class="sm mut" id="fm" aria-live="polite" style="padding-left:20px">Tape le montant, touche le type, c'est noté.</p>
+<div class="three"><section class="card gl"><h2>Dernières saisies</h2><ul class="rows" id="hist"></ul></section><section class="card gl"><div class="top"><h2>Dépenses prévues</h2><button class="sm mut" data-new="prev" style="min-height:32px">Ajouter</button></div><ul class="rows" id="prev"></ul></section><section class="card gl"><div class="top"><h2>Semaine par semaine</h2><button class="sm mut" id="more" style="min-height:32px"></button></div><ol class="rows wk" id="wk"></ol></section></div></main>
+
+<main id="plus" hidden><div class="pagehead"><h1 id="tt"></h1><div class="seg gl" id="tseg" role="group" aria-label="Rubrique"></div></div><div id="tout"></div></main>
+
+<dialog id="dlg" class="gl" aria-labelledby="dt"><form id="df"></form></dialog>
+<div id="gate" hidden><form class="gl" id="gf"><h1>Planner 2027</h1><p class="mut" id="gl"></p><input class="fld" id="gm" type="email" autocomplete="username" placeholder="E-mail" aria-label="E-mail" required><input class="fld" id="gp" type="password" autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe" required><button class="pill w" id="gb">Me connecter</button><p class="sm" id="ge" role="alert"></p></form></div>
+<div class="undo gl" id="undo" role="status" hidden><span id="ut"></span><button class="pill" id="ub">Annuler</button></div>
+<nav class="gl" aria-label="Écrans" id="nav"></nav>
+<script src="corps.js"></script><script src="store.js"></script><script src="app.js"></script>
+<script>navigator.serviceWorker&&navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body></html>
