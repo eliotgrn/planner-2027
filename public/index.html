@@ -1,27 +1,21 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>Planner 2027</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#0d2c4c">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#070c13">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Planner">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@200..700&display=swap"><link rel="stylesheet" href="style.css"></head>
 <body>
-<div id="bg" aria-hidden="true"></div><div id="lum" aria-hidden="true"><i></i><i></i><i></i></div><div id="veil"></div>
+<div id="bg" aria-hidden="true"></div><div id="veil"></div>
 <header><b id="hd"></b><button id="sync"><i></i><span></span></button></header>
 
 <main id="jour"><section class="hero"><p id="lead"></p><h1 id="hi"></h1>
 <form class="ask gl" id="qf"><input id="q" autocomplete="off" aria-label="Ajouter en une phrase" placeholder="Rendre le devoir jeudi 18h"><button class="pill w">Ajouter</button></form><p id="guess" aria-live="polite"></p></section>
-<div class="air"></div>
-<div class="row">
-<section class="card gl c-j"><div class="top"><h2 id="tj"></h2><span class="sm mut" id="tn"></span></div><div id="tasks"></div><div class="duo"><button class="mini" data-new="ev">Événement</button><button class="mini" data-new="t">Tâche</button></div></section>
-<section class="card gl c-s"><button class="figb" id="tor" aria-label="Ouvrir la salle"></button><div class="txt"><h2>Salle</h2><strong id="torT"></strong><span class="mut sm" id="torS"></span><button class="go2" id="torB" data-v="salle"></button></div></section>
-<section class="card gl c-e"><div id="verre" aria-hidden="true"></div><div class="txt"><h2>Eau</h2><strong id="eau"></strong><span class="pm"><button data-s="water" data-d="-1" aria-label="Moins d'eau">−</button><button data-s="water" data-d="1" aria-label="Plus d'eau">+</button></span></div></section>
-<section class="card gl c-r"><div class="top"><h2>Routine du matin</h2><span class="sm mut" id="rn"></span></div><div class="prog" id="rb"></div><div id="rout"></div></section>
-<section class="card gl c-d"><div class="top"><h2>Devenir meilleur</h2><button class="sm mut" id="hide" style="min-height:32px"></button></div><div id="self"></div></section>
-</div>
-<div class="strip gl" id="strip" role="group" aria-label="Choisir le jour"></div>
-<section class="river-w"><div class="top"><h2 id="rt"></h2><div class="nav2" id="jn"></div></div><div class="river" id="river"></div></section>
-<section class="life gl" id="life" aria-label="Hygiène de vie"></section>
-<div class="two"><section class="card gl"><div class="top"><h2>Compléments</h2><span class="sm mut" id="cn"></span></div><div class="chips" id="sup"></div></section><section class="card gl"><h2>Le bien que j'ai fait</h2><input class="line" id="good" aria-label="Le bien que j'ai fait aujourd'hui" placeholder="Qui as-tu rendu heureux ?"></section></div></main>
+<div class="nav2" id="jn"></div><div class="river" id="river" aria-label="Ma journée"></div><section class="card gl list"><div class="top"><h2>Ma journée</h2><button class="sm mut" data-new="ev" style="min-height:32px">Ajouter</button></div><ol id="day"></ol></section>
+<div class="row"><section class="card gl"><div class="top"><h2>Priorités</h2><span class="sm mut" id="tn"></span></div><div id="tasks"></div><button class="sm mut" data-new="t" style="min-height:44px;text-align:left">Ajouter une tâche</button></section>
+<button class="card gl torso" id="tor" data-v="salle"></button>
+<section class="card gl"><div class="top"><h2>Routine du matin</h2><span class="sm mut" id="rn"></span></div><div class="prog" id="rb"></div><div id="rout"></div></section>
+<section class="card gl"><div class="top"><h2>Devenir meilleur</h2><button class="sm mut" id="hide" style="min-height:32px"></button></div><div id="self"></div><input class="line" id="good" aria-label="Le bien que j'ai fait aujourd'hui" placeholder="Qui as-tu rendu heureux ?"><div class="top" style="margin-top:6px"><h2>Compléments</h2><span class="sm mut" id="cn"></span></div><div class="chips" id="sup"></div></section></div>
+<section class="life gl" id="life" aria-label="Hygiène de vie"></section></main>
 
 <main id="planning" hidden><section class="ph"><h1 id="pt"></h1><button class="pill rnd gl" id="pp" aria-label="Période précédente">‹</button><button class="pill rnd gl" id="pn" aria-label="Période suivante">›</button><button class="pill gl" id="p0">Aujourd'hui</button><div class="seg gl" id="pm" role="group" aria-label="Vue"></div><button class="pill rnd gl" id="ps" aria-label="Rechercher"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="display:block;margin:auto"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg></button><button class="pill w" id="pa" aria-label="Nouvel événement">Nouveau</button></section><input class="fld gl" id="pq" placeholder="Rechercher un événement ou une tâche" aria-label="Rechercher" style="margin-bottom:12px" hidden><div class="chips leg" id="leg"></div><section class="gl" id="cal"></section></main>
 
