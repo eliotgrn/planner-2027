@@ -1,8 +1,12 @@
-// Garde l'appli disponible hors connexion. À chaque mise à jour, changer V ici et ?v= dans index.html : sinon le cache de 10 minutes de GitHub Pages mélange anciens et nouveaux fichiers.
-const V="planner-v10",F=["./","style.css","store.js","app.js","corps.js","manifest.webmanifest","icon-192.png","aube.jpg","jour.jpg","soir.jpg","nuit.jpg"];
-addEventListener("install",e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(x=>new Request(x,{cache:"reload"})))).then(()=>skipWaiting())));
-addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x.startsWith("planner-")).map(x=>caches.delete(x)))).then(()=>clients.claim())));
-addEventListener("fetch",e=>{const r=e.request,u=new URL(r.url);if(r.method!=="GET"||u.hostname.endsWith("workers.dev")||u.port==="8788")return;
-  const net=()=>fetch(r,r.mode==="navigate"?{}:{cache:"no-cache"}).then(x=>{if(x.ok){const c=x.clone();caches.open(V).then(k=>k.put(r,c))}return x});
-  if(/\.(jpg|png|woff2)$/.test(u.pathname))e.respondWith(caches.match(r).then(m=>m||net()));
-  else e.respondWith(net().catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||(r.mode==="navigate"?caches.match("./"):Response.error()))))});
+// Une version = un lot de fichiers complet, servi tel quel, en ligne comme hors connexion.
+// À chaque mise à jour, changer le numéro à quatre endroits : ici, data-ver et ?v= dans index.html, VER dans app.js (tests/version.mjs vérifie).
+const N="12",V="planner-v"+N,F=["./","style.css","store.js","app.js","corps.js","manifest.webmanifest","icon-192.png","aube.jpg","jour.jpg","soir.jpg","nuit.jpg"];
+addEventListener("install",e=>e.waitUntil((async()=>{
+  const R=await Promise.all(F.map(async x=>{const r=await fetch(x,{cache:"reload"});if(!r.ok)throw Error(x);return[x,r]}));
+  const txt=x=>R.find(r=>r[0]===x)[1].clone().text(); // lot mélangé pendant une publication : on garde l'ancien et on réessaie plus tard
+  if(!(await txt("./")).includes(`data-ver="${N}"`)||!(await txt("app.js")).includes(`VER='${N}'`))throw Error("versions");
+  const c=await caches.open(V);await Promise.all(R.map(([x,r])=>c.put(x,r)));await skipWaiting()})()));
+addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!=="planner-polices"&&x.startsWith("planner-")).map(x=>caches.delete(x)))).then(()=>clients.claim())));
+addEventListener("fetch",e=>{const r=e.request,u=new URL(r.url);if(r.method!=="GET")return;
+  if(u.origin===location.origin&&r.cache!=="reload")e.respondWith(caches.open(V).then(c=>c.match(r.mode==="navigate"?"./":r,{ignoreSearch:true})).then(m=>m||fetch(r.mode==="navigate"?r.url:r,{cache:"no-cache"})));
+  else if(/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname))e.respondWith(caches.open("planner-polices").then(async c=>{const m=await c.match(r);if(m)return m;const x=await fetch(r);if(x.ok||x.type==="opaque")c.put(r,x.clone());return x}))});

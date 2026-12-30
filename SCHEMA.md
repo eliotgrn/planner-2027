@@ -10,7 +10,7 @@ Sur le compte : table `items(uid, col, id, data, maj, del)`, un document JSON pa
 | `p_seances` | libre | Séance de salle créée : `t`, `mus`, `n` exercices ou notes, `o` ordre, `at` ; placée = événement `p_ev` avec `c:'salle'`, `sc` séance, `bl` bloc |
 | `p_blocs` | libre | Période de programmation `{t,d,fin,n,at}` |
 | `p_taches` | libre | `t`, `c`, `d` échéance, `pr` prioritaire, `p` projet, `n` notes, `f` date de fin, `at` création |
-| `p_projets` | libre | `t`, `c`, `n`, `et` étapes `[{t,f}]`, `at` |
+| `p_projets` | libre | `t`, `c`, `n`, `et` étapes `[{t,f,d,fd}]` (`d` prévue le, `fd` faite le), `at` |
 | `p_jours` | AAAA-MM-JJ | `rout`, `sup`, `self` (`{id:1}`), `wake`, `sleep` h, `water` L, `steps`, `screen` HH:MM, `read` pages, `mood`, `en`, `good` (ancien champ, plus affiché), `mus` indices des muscles, `gym` heure de validation, `gt` nom de la séance, `gn` notes, `gs` / `gx` ids des séances prévues faites / passées, `run` `{km,mn}` |
 | `p_bilans` | lundi | `bien`, `mieux`, `cap` |
 | `p_listes` | `rout`, `sup`, `self`, `esp`, `fcat` | `{l:[{i,t,k}]}` : id, texte, couleur |
