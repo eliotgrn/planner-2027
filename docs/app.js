@@ -1,5 +1,5 @@
 /* page et script de deux versions différentes (cache du navigateur) : on recharge la page neuve avant de rien afficher */
-const VER='15';
+const VER='16';
 if(document.documentElement.dataset.ver!==VER&&Date.now()-(sessionStorage.getItem('pl:maj')||0)>2e4){
  sessionStorage.setItem('pl:maj',Date.now());
  (async()=>{try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}try{await fetch(location.pathname,{cache:'reload'})}catch(e){}location.reload()})();
@@ -268,6 +268,12 @@ function pas(p,i){if(p.r==='s'||p.r==='s2')return add(p.d,(p.r==='s'?7:14)*i);co
 const sid=(p,d)=>'pv-'+p.id+'-'+d;
 function dates(p,max){const l=[];for(let i=0;i<(p.r?1200:1);i++){const d=p.r?pas(p,i):p.d;if(p.r&&p.fin&&d>p.fin)break;if(!p.ex?.includes(d)&&!DB.tout('p_saisies')[sid(p,d)]){if(d>max&&l.length)break;l.push(d);if(d>max)break}}return l}
 const debut=per=>per==='s'?monday(today()):today().slice(0,8)+'01',bar=p=>`<u class="jauge"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></u>`;
+/* budgets : comptés d'avance comme dépensés, période par période. La période en cours n'enlève que ce qui reste.
+   Une dépense prévue puis payée (id pv-…) est à part : elle ne mange pas le budget. Un budget de catégorie est inclus dans un budget général. */
+const depB=(b,a,z)=>saisies().filter(x=>!rev(x)&&!x.id.startsWith('pv-')&&x.d>=a&&x.d<=z&&(!b.cat||x.c===b.cat)).reduce((s,x)=>s+x.m,0);
+const finB=(b,a)=>b.per==='s'?add(a,6):I(new Date(+a.slice(0,4),+a.slice(5,7),0));
+const budC=()=>{const l=vals('p_budgets').filter(b=>b.m>0),g=l.filter(b=>!b.cat);return g.length?g:l};
+function budgetJours(z){const T=today(),o=[];for(const b of budC()){let a=debut(b.per),f=finB(b,a);const reste=b.m-depB(b,a,f);if(reste>0)o.push([T,reste]);for(a=add(f,1);a<=z;a=add(finB(b,a),1))o.push([a,b.m])}return o}
 function fina(){const T=today(),t=solde(),fm=T.slice(0,7)+'-31',ob=vals('p_objectifs').sort((a,b)=>a.at-b.at),pv=vals('p_prevus'),bu=vals('p_budgets').sort((a,b)=>a.at-b.at),m=moi();
  $('tot').innerHTML=eur(t).replace(/.€/,'<small>€</small>');$('fl').textContent='Touche le montant pour le corriger.';
  const et=[['obj','Un objectif',ob.length],['rev','Mes revenus',pv.some(rev)],['dep','Mes dépenses prévues',pv.some(x=>!rev(x))],['bud','Un budget',bu.length]];$('guide').hidden=!!m.guide||et.every(x=>x[2]);
@@ -278,15 +284,16 @@ function fina(){const T=today(),t=solde(),fm=T.slice(0,7)+'-31',ob=vals('p_objec
  for(const[k,s,vd]of[['prr',1,'Aucun revenu prévu.'],['prd',-1,'Aucune dépense prévue.']]){let reste=0;const L=pv.filter(p=>SG(p)===s).map(p=>{const l=dates(p,fm);reste+=l.filter(d=>d<=fm).length*p.m;return{p,d:l[0]}}).filter(x=>x.d).sort((a,b)=>a.d<b.d?-1:1);
   $(k).innerHTML=L.map(({p,d})=>li(`data-pr="${esc(p.id)}"`,esc(p.quoi||(s>0?'Revenu':'Dépense')),(d<T?'À valider, ':'')+court(d)+(p.r?', '+RP.find(x=>x[0]===p.r)[1].toLowerCase():''),(s>0?'+':'−')+eur(p.m),`<button class="rond" data-ok="${esc(p.id)}" data-on="${d}" aria-label="${s>0?'Reçu':'Payé'} : ${esc(p.quoi)}"></button>`)).join('')||vide(vd);
   $(k+'t').textContent=L.length?`Encore ${eur(reste)} ${s>0?'à recevoir':'à payer'} ce mois-ci. Touche le rond quand c'est ${s>0?'reçu':'payé'}.`:''}
- $('buds').innerHTML=bu.map(b=>{const d0=debut(b.per),v=saisies().filter(x=>!rev(x)&&x.d>=d0&&x.d<=(b.per==='s'?add(d0,6):fm)&&(!b.cat||x.c===b.cat)).reduce((s,x)=>s+x.m,0);return li(`data-bu="${esc(b.id)}"`,esc(b.t||cat(b.cat)||'Budget'),`${eur(v)} dépensés ${b.per==='s'?'cette semaine':'ce mois-ci'}${b.cat?', '+esc(cat(b.cat)||'catégorie supprimée'):''}`,eur(b.m))+`<li class="jl">${bar(v/b.m*100)}</li>`}).join('')||vide('Aucun budget.');
+ {const B=budC();if(B.length)$('prd').insertAdjacentHTML(pv.some(x=>!rev(x))?'beforeend':'afterbegin',B.map(b=>li(`data-bu="${esc(b.id)}"`,'Budget '+esc(b.t||cat(b.cat)),`${b.per==='s'?'Toutes les semaines':'Tous les mois'}, compté d'avance, puis remplacé par tes vraies dépenses`,'−'+eur(b.m))).join(''));if(B.length&&!pv.some(x=>!rev(x)))$('prd').querySelector('li.mut')?.remove()}
+ $('buds').innerHTML=bu.map(b=>{const d0=debut(b.per),v=depB(b,d0,finB(b,d0));return li(`data-bu="${esc(b.id)}"`,esc(b.t||cat(b.cat)||'Budget'),`${eur(v)} dépensés ${b.per==='s'?'cette semaine':'ce mois-ci'}${b.cat?', '+esc(cat(b.cat)||'catégorie supprimée'):''}`,eur(b.m))+`<li class="jl">${bar(v/b.m*100)}</li>`}).join('')||vide('Aucun budget.');
  const h=[...saisies(),...soldes().map(x=>({...x,so:1}))].sort((x,y)=>y.at-x.at);$('hist').innerHTML=h.slice(0,S.hist?500:6).map(x=>x.so?li(`data-so="${esc(x.id)}"`,'Solde fixé',court(x.d),eur(x.m)):li(`data-sa="${esc(x.id)}"`,esc(x.quoi||(rev(x)?'Revenu':'Dépense')),[court(x.d),esc(cat(x.c))].filter(Boolean).join(', '),(rev(x)?'+':'−')+eur(x.m))).join('')+(h.length>6?`<li><button class="lk mut" data-hist="1">${S.hist?'Réduire':`Voir les ${h.length} lignes`}</button></li>`:'')||vide("Rien pour l'instant.");
  if(!$('fcats').contains(document.activeElement)||document.activeElement.tagName==='BUTTON')$('fcats').innerHTML=ed('fcat','Catégories');
  pts=passe();if(!pts.length)pts=[[T,t]];const o1=ob.filter(o=>o.d>=T).sort((a,b)=>a.d<b.d?-1:1)[0];pts.push(...suite());hov=-1;
- $('cl').textContent=!pv.length?'Ajoute un revenu ou une dépense prévue pour voir la suite de la courbe.':(o1?`Le ${court(o1.d)} : ${eur(prevuLe(o1.d))} prévus, pour ${eur(o1.m)} visés. `:`Le ${court(pts.at(-1)[0])} : ${eur(pts.at(-1)[1])} prévus. `)+'Calculé avec tes revenus et dépenses prévus, sans ton budget.';
+ $('cl').textContent=!pv.length&&!budC().length?'Ajoute un revenu ou une dépense prévue pour voir la suite de la courbe.':(o1?`Le ${court(o1.d)} : ${eur(prevuLe(o1.d))} prévus, pour ${eur(o1.m)} visés. `:`Le ${court(pts.at(-1)[0])} : ${eur(pts.at(-1)[1])} prévus. `)+'Calculé avec tes revenus et dépenses prévus'+(budC().length?', ton budget déjà compté comme dépensé.':'.');
  $('gmo').innerHTML='<h2>Revenus et dépenses par mois</h2>'+parMois();$('gca').innerHTML='<h2>Dépenses du mois par catégorie</h2>'+parCat();draw()}
 /* suite du solde : uniquement les revenus et dépenses prévus par Eliot, à leur date */
-function suite(){const T=today(),L=vals('p_prevus'),ob=vals('p_objectifs').filter(o=>o.d>=T),bornes=[...ob.map(o=>o.d),...L.flatMap(p=>p.r?p.fin?[p.fin]:[]:[p.d])];let z=add(T,L.some(p=>p.r&&!p.fin)||!bornes.length?182:28);for(const d of bornes)if(d>z)z=d;if(z>add(T,730))z=add(T,730);
- const E={};for(const p of L)for(const d of dates(p,z))if(d<=z){const k=d<T?T:d;E[k]=(E[k]||0)+SG(p)*p.m}let v=solde();const l=[];for(const d of Object.keys(E).sort()){v+=E[d];l.push([d,v,1])}if(!l.length||l.at(-1)[0]<z)l.push([z,v,1]);return l}
+function suite(){const T=today(),L=vals('p_prevus'),ob=vals('p_objectifs').filter(o=>o.d>=T),bornes=[...ob.map(o=>o.d),...L.flatMap(p=>p.r?p.fin?[p.fin]:[]:[p.d])];let z=add(T,L.some(p=>p.r&&!p.fin)||!bornes.length?182:28);if(budC().length&&z<add(T,182))z=add(T,182);for(const d of bornes)if(d>z)z=d;if(z>add(T,730))z=add(T,730);
+ const E={};for(const p of L)for(const d of dates(p,z))if(d<=z){const k=d<T?T:d;E[k]=(E[k]||0)+SG(p)*p.m}for(const[d,m]of budgetJours(z))E[d]=(E[d]||0)-m;let v=solde();const l=[];for(const d of Object.keys(E).sort()){v+=E[d];l.push([d,v,1])}if(!l.length||l.at(-1)[0]<z)l.push([z,v,1]);return l}
 const prevuLe=d=>{const l=suite().filter(x=>x[0]<=d);return l.length?l.at(-1)[1]:solde()};
 /* courbe : trait plein = solde réel, pointillé = suite prévue, anneau = objectif */
 function draw(){const s=$('curve'),w=s.clientWidth,H=s.clientHeight;if(!w||!pts.length)return;const n=pts.length-1,k0=pts.findLastIndex(p=>!p[2]),ob=vals('p_objectifs').filter(o=>o.m>0&&(!o.d||o.d<=pts[n][0])),V=pts.map(p=>p[1]);s.setAttribute('viewBox',`0 0 ${w} ${H}`);
@@ -303,6 +310,7 @@ $('curve').onpointermove=$('curve').onpointerdown=e=>{if(!pts.length)return;cons
 /* revenus et dépenses par mois : plein = saisi, contour = encore prévu */
 function parMois(){const T=today(),deb=saisies().map(x=>x.d).sort()[0]||T,m0=D(T.slice(0,8)+'01'),L=[];m0.setMonth(m0.getMonth()-2);while(I(m0)<deb.slice(0,8)+'01'&&I(m0)<T.slice(0,8)+'01')m0.setMonth(m0.getMonth()+1);
  for(let i=0;i<7;i++){const a=I(m0),z=I(new Date(m0.getFullYear(),m0.getMonth()+1,0)),x={a,z,rf:0,rp:0,df:0,dp:0};saisies().forEach(e=>{if(e.d>=a&&e.d<=z)x[rev(e)?'rf':'df']+=e.m});if(z>=T)vals('p_prevus').forEach(p=>dates(p,z).forEach(d=>{const k=d<T?T:d;if(k>=a&&k<=z)x[rev(p)?'rp':'dp']+=p.m}));L.push(x);m0.setMonth(m0.getMonth()+1)}
+ for(const[d,m]of budgetJours(L.at(-1).z)){const x=L.find(x=>d>=x.a&&d<=x.z);if(x)x.dp+=m}
  if(!L.some(x=>x.rf+x.rp+x.df+x.dp))return'<p class="mut sm">Note un revenu ou une dépense : le graphique se dessine tout seul.</p>';const mx=Math.max(...L.map(x=>Math.max(x.rf+x.rp,x.df+x.dp))),h=v=>v?Math.max(3,v/mx*104):0,col=(f,p,c)=>`<span class="co ${c}">${p?`<i class="p" style="height:${h(p)}px"></i>`:''}${f?`<i style="height:${h(f)}px"></i>`:''}</span>`,s=S.bar.fin??L.findIndex(x=>x.a<=T&&T<=x.z),x=L[s],dit=x=>`${cap(F(x.a,{month:'long',year:'numeric'}))} : revenus ${eur(x.rf)}${x.rp?` et ${eur(x.rp)} prévus`:''}, dépenses ${eur(x.df)}${x.dp?` et ${eur(x.dp)} prévues`:''}`;
  return`<span class="gl2 sm mut"><i></i>Revenus<i class="d"></i>Dépenses<i class="p"></i>Prévu</span><div class="gb gm">${L.map((x,i)=>`<button data-bc="fin" data-i="${i}" aria-pressed="${i===s}" class="${x.a<=T&&T<=x.z?'now':''}" aria-label="${dit(x)}"><span class="duo">${col(x.rf,x.rp,'')}${col(x.df,x.dp,'d')}</span><small>${F(x.a,{month:'short'})}</small></button>`).join('')}</div><p class="sm mut">${x?dit(x)+'.':''}</p>`}
 function parCat(){const a=today().slice(0,8)+'01',z=today().slice(0,8)+'31',H={};saisies().forEach(e=>{if(!rev(e)&&e.d>=a&&e.d<=z){const k=cat(e.c)||'Sans catégorie';H[k]=(H[k]||0)+e.m}});const l=Object.entries(H).sort((x,y)=>y[1]-x[1]);return l.map(([k,v])=>`<div class="kv" style="--k:var(--ac)"><span>${esc(k)}</span><u><i style="width:${v/l[0][1]*100}%"></i></u><b>${eur(v)}</b></div>`).join('')+(l.length?`<p class="sm mut">${eur(l.reduce((s,x)=>s+x[1],0))} dépensés en ${F(a,{month:'long'})}.${liste('fcat').length?'':' Crée des catégories plus bas pour les séparer.'}</p>`:'<p class="mut sm">Aucune dépense notée ce mois-ci.</p>')}
@@ -395,7 +403,7 @@ $('gf').onsubmit=async e=>{e.preventDefault();$('gb').disabled=true;$('ge').text
 $('g0').onclick=()=>{localStorage.setItem('pl:seul','1');porte(false);view(1)};
 DB.ecouter(etat);SYNC.abonner(()=>{etat();if(S.v==='plus'&&S.seg==='reglages'&&!occupe())rend()});etat();porte(!SYNC.relie()&&!localStorage.getItem('pl:seul'));
 DB.ecouter(()=>{if($('dlg').open&&S.v!=='jour'&&S.v!=='finance')setTimeout(rend,0);else rend()});
-setInterval(()=>{const t=today();if(t!==vu){if(S.day===vu)S.day=t;if(S.pd===vu)S.pd=t;vu=t}if(!document.hidden&&(S.v==='jour'||S.v==='planning')&&!$('dlg').open)rend()},60000);
+setInterval(()=>{const t=today();if(t!==vu){if(S.day===vu)S.day=t;if(S.pd===vu)S.pd=t;vu=t;/* jour nouveau, donc parfois semaine nouvelle : l'écran ouvert se met à jour, quel qu'il soit */if($('dlg').open)$('dlg').addEventListener('close',()=>rend(),{once:true});else rend()}if(!document.hidden&&(S.v==='jour'||S.v==='planning')&&!$('dlg').open)rend()},60000);
 document.addEventListener('visibilitychange',()=>{const t=today();if(!document.hidden&&t!==vu){if(S.day===vu)S.day=t;if(S.pd===vu)S.pd=t;vu=t;rend()}});
 $('guess').textContent=HINT;view();
 }
