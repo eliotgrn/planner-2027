@@ -146,3 +146,4 @@ dialog.gl::before{z-index:3;pointer-events:none}
 /* la fiche reste au milieu de l'écran, même quand la page est descendue (Safari ne remonte pas tout seul) */
 #dlg{position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100dvh - 24px)}
 .nuit button{min-height:44px;font-size:13.5px;color:var(--mut);text-align:left}
+#desc{margin:-6px 0 0}#desc:empty{display:none}
