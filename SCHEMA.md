@@ -6,12 +6,12 @@ Sur le compte : table `items(uid, col, id, data, maj, del)`, un document JSON pa
 
 | Collection | Id | Contenu |
 |---|---|---|
-| `p_ev` | libre | Événement : `t` titre, `c` espace, `d` jour, `s`/`e` minutes depuis minuit, `j` journée entière, `df` dernier jour, `r` répétition (`''`, `j` jour, `o` jours ouvrés, `s` semaine, `s2` deux semaines, `m` mois, `a` an), `fin` dernière date, `ex` dates sautées, `l` lieu, `n` notes |
-| `p_seances` | libre | Séance de salle créée : `t`, `mus`, `n` exercices ou notes, `o` ordre, `at` ; placée = événement `p_ev` avec `c:'salle'`, `sc` séance, `bl` bloc |
+| `p_ev` | libre | Événement : `t` titre, `c` espace, `d` jour, `s`/`e` minutes depuis minuit, `j` journée entière, `df` dernier jour, `r` répétition (`''`, `j` jour, `o` jours ouvrés, `s` semaine, `s2` deux semaines, `m` mois, `a` an), `fin` dernière date, `ex` dates sautées, `l` lieu, `n` notes ; espace `salle` : `mus` muscles, `bl` bloc, seulement pour une séance qui se répète |
+| `p_seances` | libre | Ancien (v12) : modèles de séance, encore lus pour leurs muscles, plus écrits |
 | `p_blocs` | libre | Période de programmation `{t,d,fin,n,at}` |
 | `p_taches` | libre | `t`, `c`, `d` échéance, `pr` prioritaire, `p` projet, `n` notes, `f` date de fin, `at` création |
 | `p_projets` | libre | `t`, `c`, `n`, `et` étapes `[{t,f,d,fd}]` (`d` prévue le, `fd` faite le), `at` |
-| `p_jours` | AAAA-MM-JJ | `rout`, `sup`, `self` (`{id:1}`), `wake`, `sleep` h, `zz` coucher souhaité en minutes (plus de 1440 après minuit), `water` L, `steps`, `screen` HH:MM, `read` pages, `mood`, `en`, `good` (ancien champ, plus affiché), `mus` indices des muscles, `gym` heure de validation, `gt` nom de la séance, `gn` notes, `gs` / `gx` ids des séances prévues faites / passées, `run` `{km,mn}` |
+| `p_jours` | AAAA-MM-JJ | `rout`, `sup`, `self` (`{id:1}`), `wake`, `sleep` h (ancien, lu seulement s'il manque une heure ; sinon sommeil = `wake` moins `zz` de la veille), `zz` coucher en minutes (plus de 1440 après minuit), `water` L, `steps`, `screen` HH:MM, `read` pages, `mood`, `en`, `good` (ancien champ, plus affiché), `mus` indices des muscles, `gym` heure de validation (vide = séance prévue), `ph` / `pf` début et fin prévus en minutes, `gp` passée, `gn` notes ; `gt`, `gs`, `gx` anciens. Une séance par jour ; `mus` passe avant la séance répétée du jour, `run` `{km,mn}` |
 | `p_bilans` | lundi | `bien`, `mieux`, `cap` |
 | `p_listes` | `rout`, `sup`, `self`, `esp`, `fcat` | `{l:[{i,t,k}]}` : id, texte, couleur |
 | `p_reglages` | `moi` | prénom, décor, `guide` masqué |

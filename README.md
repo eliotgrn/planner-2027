@@ -7,3 +7,7 @@ Appli web installable (tablette, téléphone, ordinateur), avec synchro entre ap
 - À chaque mise à jour, changer le numéro de version (liste dans `docs/sw.js`) et lancer `node tests/version.mjs`.
 - Tests : `node tests/essai.cjs` (Chrome requis).
 - Crédits des images : dans l'appli, Tout > Réglages.
+
+## Publier
+
+Toujours avec `tests/publier.sh` : il ouvre chaque écran, bouton et fiche sur Chromium et WebKit (moteur de Safari), tablette et téléphone, lance les essais de synchro, et ne publie que si tout passe.
