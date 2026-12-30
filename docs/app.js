@@ -1,5 +1,5 @@
 /* page et script de deux versions différentes (cache du navigateur) : on recharge la page neuve avant de rien afficher */
-const VER='16';
+const VER='17';
 if(document.documentElement.dataset.ver!==VER&&Date.now()-(sessionStorage.getItem('pl:maj')||0)>2e4){
  sessionStorage.setItem('pl:maj',Date.now());
  (async()=>{try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}try{await fetch(location.pathname,{cache:'reload'})}catch(e){}location.reload()})();
@@ -92,7 +92,8 @@ $('qf').onsubmit=e=>{e.preventDefault();const p=parse($('q').value);if(!p.t)retu
  else tx([['p_taches',DB.id(),{t:p.t,c:p.c,d:p.d,pr:false,p:'',n:'',f:'',at:Date.now()}]],`${p.t} : tâche pour ${court(p.d)}`)};
 
 /* ---------- corps ---------- */
-const C3=window.CORPS,PX=52/60,FF=[0,1,3,5,6,7,8,9,10,12,13],BB=[0,1,2,4,5,6,8,10,11,13];
+let PX=.5; /* pixels par minute du planning, calculés pour que la journée tienne à l'écran */
+const C3=window.CORPS,FF=[0,1,3,5,6,7,8,9,10,12,13],BB=[0,1,2,4,5,6,8,10,11,13];
 {const st=document.createElement('style');st.textContent=`.fF{--b:url(${C3.bf})}.fB{--b:url(${C3.bb})}`+FF.map(i=>`.f${i}{--m:url(${C3['f'+i]})}`).join('')+BB.map(i=>`.b${i}{--m:url(${C3['b'+i]})}`).join('');document.head.append(st)}
 const figure=k=>`<div class="fig f${k}" data-side="${k}">${(k==='F'?FF:BB).map(i=>`<i class="${k.toLowerCase()}${i}" data-g="${i}"></i>`).join('')}</div>`;
 $('bods').innerHTML=figure('F')+figure('B');$('tor').innerHTML=figure('F')+'<h2>Salle</h2><span><strong id="torT"></strong><span class="mut sm" id="torS"></span></span>';
@@ -229,7 +230,7 @@ $('life').onchange=e=>{const k=e.target.dataset.l;if(k)setJ(S.day,{[k]:k==='step
 $('life').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 
 /* ---------- planning ---------- */
-let sale=false,drag=null,scroll0=380,ate=0;
+let sale=false,drag=null,scroll0=0,cleP='',ate=0;
 function cal(){const v=S.pv,T=today(),days=v==='jour'?[S.pd]:[...Array(7)].map((_,i)=>add(monday(S.pd),i)),sc=$('cal').querySelector('.sc');if(sc)scroll0=sc.scrollTop;
  $('pt').textContent=v==='an'?S.pd.slice(0,4):v==='mois'?cap(F(S.pd,{month:'long',year:'numeric'})):v==='jour'?cap(long(S.pd)):`${+days[0].slice(8)}${days[0].slice(5,7)===days[6].slice(5,7)?'':' '+F(days[0],{month:'short'})} au ${F(days[6],{day:'numeric',month:'long',year:'numeric'})}`;
  $('pm').innerHTML=[['jour','Jour'],['sem','Semaine'],['mois','Mois'],['an','Année']].map(([k,l])=>`<button data-pv="${k}" aria-pressed="${v===k}">${l}</button>`).join('');
@@ -239,8 +240,12 @@ function cal(){const v=S.pv,T=today(),days=v==='jour'?[S.pd]:[...Array(7)].map((
  if(v==='an'){const y=S.pd.slice(0,4);$('cal').innerHTML='<div class="yr">'+[...Array(12)].map((_,m)=>{const a=`${y}-${two(m+1)}-01`,n=new Date(+y,m+1,0).getDate();return`<div><h3><button data-mois="${a}">${cap(MO[m])}</button></h3><div class="g">${'<span></span>'.repeat(wd(a))}${[...Array(n)].map((_,i)=>{const d=add(a,i),l=occ(d).filter(e=>e.r!=='j').length;return`<button data-day="${d}" class="${d===T?'now':''}" style="--n:${Math.min(6,l)}" aria-label="${long(d)}, ${pl(l,'événement')}">${i+1}</button>`}).join('')}</div></div>`}).join('')+'</div>';return}
  if(v==='mois'){const a=monday(S.pd.slice(0,8)+'01');$('cal').innerHTML='<div class="mon">'+['lun.','mar.','mer.','jeu.','ven.','sam.','dim.'].map(x=>`<p>${x}</p>`).join('')+[...Array(42)].map((_,i)=>{const d=add(a,i),l=occ(d).filter(e=>e.r!=='j');return`<button data-day="${d}" class="${d.slice(0,7)===S.pd.slice(0,7)?'':'off'} ${d===T?'now':''}" aria-label="${long(d)}, ${pl(l.length,'événement')}"><em>${+d.slice(8)}</em>${l.slice(0,4).map(e=>`<span style="--k:${esc(sp(e.c).k)}">${esc(e.t)}</span>`).join('')}${l.length>4?`<span style="--k:transparent" class="mut">et ${l.length-4} de plus</span>`:''}</button>`}).join('')+'</div>';return}
  const c=`grid-template-columns:repeat(${days.length},minmax(0,1fr))`,wk=v==='sem'?'wk7':'',tk=vals('p_taches').filter(t=>t.d),ad=days.map(d=>occ(d).filter(e=>e.j).map(e=>`<button data-open="${e.id}" data-on="${d}" style="--k:${esc(sp(e.c).k)}">${esc(e.t)}</button>`).join('')+tk.filter(t=>t.d===d).map(t=>`<button class="tk ${t.f?'ok':''}" data-t="${t.id}">${esc(t.t)}</button>`).join(''));
- $('cal').innerHTML=`<div class="heads" style="${c}">${days.map(d=>`<button data-day="${d}" class="${d===T?'now':''}">${F(d,{weekday:'short'})}<b>${+d.slice(8)}</b></button>`).join('')}</div>${ad.some(Boolean)?`<div class="ad" style="${c}">${ad.map(x=>`<div>${x}</div>`).join('')}</div>`:''}<div class="sc" tabindex="0" aria-label="Heures"><div class="sheet ${wk}" style="${c}"><div class="hrs">${[...Array(23)].map((_,i)=>`<span style="top:${(i+1)*52}px">${i+1} h</span>`).join('')}</div>${days.map(d=>`<div class="col ${d===T?'now':''}" data-col="${d}">${d===T?`<div class="nl" style="top:${now()*PX}px"></div>`:''}${lanes(occ(d).filter(e=>!e.j)).map(({e,k,n})=>`<button class="ev" data-ev="${e.id}" data-on="${d}" title="${esc(e.t)}" style="--k:${esc(sp(e.c).k)};top:${e.s*PX}px;height:${Math.max(24,(e.e-e.s)*PX-2)}px;left:${k/n*100}%;width:calc(${100/n}% - 3px)"><b>${esc(e.t)}</b><small>${hm(e.s)} à ${hm(e.e)}${e.l?', '+esc(e.l):''}</small><u></u></button>`).join('')}</div>`).join('')}</div></div>`;
- $('cal').querySelector('.sc').scrollTop=scroll0}
+ $('cal').innerHTML=`<div class="heads" style="${c}">${days.map(d=>`<button data-day="${d}" class="${d===T?'now':''}">${F(d,{weekday:'short'})}<b>${+d.slice(8)}</b></button>`).join('')}</div>${ad.some(Boolean)?`<div class="ad" style="${c}">${ad.map(x=>`<div>${x}</div>`).join('')}</div>`:''}<div class="sc" tabindex="0" aria-label="Heures"></div>`;
+ const L7=days.flatMap(d=>occ(d).filter(e=>!e.j)),h0=Math.max(0,Math.min(465,...L7.map(e=>e.s-15))),h1=Math.min(1440,Math.max(1290,...L7.map(e=>e.e+15))),S0=$('cal').querySelector('.sc'),haut=Math.max(300,innerHeight-(S0.getBoundingClientRect().top+scrollY)-(innerHeight-$('nav').offsetTop)-10);
+ PX=Math.max(24/60,Math.min(76/60,haut/(h1-h0)));S0.style.height=Math.min(haut,1440*PX)+'px';const txt=e=>{const H=Math.max(24,(e.e-e.s)*PX-2),s=H>=40;return`--l:${Math.max(1,Math.floor((H-(s?26:6))/17))};${s?'':'padding-block:3px;'}`};
+ S0.innerHTML=`<div class="sheet ${wk}" style="${c};height:${1440*PX}px;--h:${60*PX}px"><div class="hrs">${[...Array(23)].map((_,i)=>`<span style="top:${(i+1)*60*PX}px">${PX*60<22&&i%2?'':i+1+' h'}</span>`).join('')}</div>${days.map(d=>`<div class="col ${d===T?'now':''}" data-col="${d}">${d===T?`<div class="nl" style="top:${now()*PX}px"></div>`:''}${lanes(occ(d).filter(e=>!e.j)).map(({e,k,n})=>`<button class="ev" data-ev="${e.id}" data-on="${d}" title="${esc(e.t)}" style="${txt(e)}--k:${esc(sp(e.c).k)};top:${e.s*PX}px;height:${Math.max(24,(e.e-e.s)*PX-2)}px;left:${k/n*100}%;width:calc(${100/n}% - 3px)"><b>${esc(e.t)}</b>${(e.e-e.s)*PX-2>=40?`<small>${hm(e.s)} à ${hm(e.e)}${e.l?', '+esc(e.l):''}</small>`:'<small hidden></small>'}<u></u></button>`).join('')}</div>`).join('')}</div>`;
+ const k=v+days[0]+Math.round(PX*1e3);S0.scrollTop=k===cleP?scroll0:h0*PX;cleP=k}
+let tail=[innerWidth,innerHeight];addEventListener('resize',()=>{if(Math.abs(innerWidth-tail[0])<2&&Math.abs(innerHeight-tail[1])<90)return;tail=[innerWidth,innerHeight];if(S.v==='planning'&&!$('dlg').open)rend()});
 const neuf=(d,s,x)=>fEv({t:'',c:liste('esp')[0].i,d,s,e:Math.min(1440,s+60),r:'',l:'',n:'',j:false,fin:'',df:'',...x});
 $('pa').onclick=()=>neuf(S.pd,S.pd===today()?Math.min(1380,Math.ceil(now()/60)*60):540);
 const mv=n=>{const v=S.pv;if(v==='mois'||v==='an'){const d=D(S.pd);d.setDate(1);d.setMonth(d.getMonth()+n*(v==='an'?12:1));S.pd=I(d)}else S.pd=add(S.pd,n*(v==='jour'?1:7));cal()};
