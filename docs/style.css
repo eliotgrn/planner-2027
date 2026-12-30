@@ -111,3 +111,9 @@ dialog .chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:1
 @media(max-width:700px){#pa{order:2;margin-left:0}#p0{margin-left:auto}#ps{position:absolute;top:calc(4px + env(safe-area-inset-top));right:20px}}
 .seg button{white-space:nowrap}@media(max-width:1300px) and (min-width:1081px){#span button{padding:0 10px}}
 @media(max-width:700px){.ph h1{flex-basis:120px}}@media(max-width:380px){.ph h1{font-size:23px}.ph .seg button{padding:0 7px;font-size:13.5px}#p0{padding:0 8px;font-size:13.5px}.ph{gap:7px}}
+
+/* finance */
+.hero+#curve[hidden]+.pay{margin-top:18px}button.money{display:block;justify-self:start;text-align:left;color:inherit;background:none;border:0;padding:0;font-family:inherit}#guide{margin:14px 0;display:grid;gap:10px}#finance .grid3{margin-top:14px}#fc{background:rgba(255,255,255,.09);color:var(--ink);border:0;border-radius:25px;min-height:50px;padding:0 16px;font-size:15px;max-width:190px}
+.rows .jl{border:0;min-height:0;padding:0 0 12px}.jauge{display:block;flex:1;height:4px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden;text-decoration:none}.jauge i{display:block;height:100%;border-radius:3px;background:var(--ac)}
+.rond{flex:none;width:44px;height:44px;margin:0 2px 0 -9px;display:grid;place-items:center}.rond:before{content:"";width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}.rond:active:before{background:var(--ac)}
+@media(max-width:700px){#fc{flex:1 1 100%;max-width:none}}

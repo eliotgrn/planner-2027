@@ -11,8 +11,14 @@ Sur le compte : table `items(uid, col, id, data, maj, del)`, un document JSON pa
 | `p_projets` | libre | `t`, `c`, `n`, `et` étapes `[{t,f}]`, `at` |
 | `p_jours` | AAAA-MM-JJ | `rout`, `sup`, `self` (`{id:1}`), `wake`, `sleep` h, `water` L, `steps`, `screen` HH:MM, `read` pages, `mood`, `en`, `good` (ancien champ, plus affiché), `mus` indices des muscles, `gym` heure de validation, `run` `{km,mn}` |
 | `p_bilans` | lundi | `bien`, `mieux`, `cap` |
-| `p_listes` | `rout`, `sup`, `self`, `esp` | `{l:[{i,t,k}]}` : id, texte, couleur |
-| `p_reglages` | `moi`, `plan` | prénom et décor ; plan d'argent `{goal, weeks:[{w,sun,par,pay,budget}]}` |
-| `saisies`, `prevues`, `reglages` | | Argent : saisies, dépenses prévues, point de départ |
+| `p_listes` | `rout`, `sup`, `self`, `esp`, `fcat` | `{l:[{i,t,k}]}` : id, texte, couleur |
+| `p_reglages` | `moi` | prénom, décor, `guide` masqué |
+| `p_soldes` | libre | Solde fixé à la main `{m,d,at}` ; le plus récent fait foi, les saisies notées après (`at`) s'y ajoutent |
+| `p_saisies` | libre ou `pv-id-date` | `t` `dep`/`rev`, `m`, `d`, `quoi`, `c` catégorie, `at` ; `pv-…` = date prévue validée |
+| `p_prevus` | libre | `t`, `quoi`, `m`, `d` première date, `r` (`''`, `s`, `s2`, `m`, `a`), `fin`, `ex` dates passées, `c`, `at` |
+| `p_objectifs`, `p_budgets` | libre | `{t,m,d,at}` ; `{t,m,per:'s'/'m',cat,at}` |
+
+Finance : l'appli n'estime rien, tout montant affiché est saisi ou est une somme de saisies.
+Les collections sans `p_` sont à l'appli Finance : le planner ne les lit pas et n'y écrit pas.
 
 Muscles, dans l'ordre des indices : mollet, adducteur, ischio-fessier, quadriceps, lombaire, abdos, avant-bras, biceps, triceps, deltoïde antérieur, deltoïde latéral, deltoïde postérieur, pectoraux, dos.

@@ -15,6 +15,13 @@
   addEventListener("storage",e=>{if(e.key===KEY){store=lis(KEY)||{};notify()}if(e.key===SK)sy=lis(SK)||neuf()});
   navigator.storage?.persist?.().catch(()=>{});
   const S="\u0001",val=k=>{const[c,i]=k.split(S);return(store[c]||{})[i]},met=(k,d)=>{const[c,i]=k.split(S);store[c]=store[c]||{};if(d)store[c][i]=d;else delete store[c][i]};
+  /* le planner a ses propres finances : celles de l'appli Finance (noms sans p_) ne sont ni lues ni modifiées.
+     Une ancienne version les partageait : ses saisies sont reprises une fois, le reste est laissé. */
+  const VIEUX=["saisies","prevues","reglages"],NOM={saisies:"p_saisies"};
+  if(VIEUX.some(c=>store[c])){
+    for(const i in store.saisies||{}){const k="p_saisies"+S+i;if(!val(k)){const d=store.saisies[i];met(k,d);if(sy.cle)sy.att[k]=clone(d)}}
+    VIEUX.forEach(c=>delete store[c]);for(const k in sy.att)if(!k.startsWith("p_"))delete sy.att[k];
+    save();saveSy()}
   const marque=(k,avant)=>{if(!sy.cle)return;if(!(k in sy.att))sy.att[k]=avant===undefined?null:avant};
   function poser(k,d){const a=clone(val(k));if(mm(a,d||undefined))return;marque(k,a);met(k,d&&clone(d))}
 
@@ -28,13 +35,13 @@
     const r=await fetch(API+route,{method:meth,cache:"no-store",headers:{...(sy.cle?{authorization:"Bearer "+sy.cle}:{}),...(body?{"content-type":"application/json"}:{})},body:body&&JSON.stringify(body)});
     const j=await r.json();if(!j.ok)throw{code:j.err};return j}
   async function tirer(){
-    const cle=sy.cle,j=await api("GET","/sync?depuis="+sy.cur);if(sy.cle!==cle)return;let chg=false;
+    const cle=sy.cle,j=await api("GET","/sync?depuis="+sy.cur);if(sy.cle!==cle)return;let chg=false;for(const x of j.items)sy.cur=Math.max(sy.cur,x.maj);j.items=j.items.filter(x=>x.col.startsWith("p_"));
     if(sy.debut){ /* première liaison : ce qui est déjà sur l'appareil est gardé et complète le compte */
       const vus=new Set(),vieux=j.items.filter(x=>x.maj<DEBUT&&!x.del&&x.col.startsWith("p_")),copie=vieux.length>0&&vieux.filter(x=>val(x.col+S+x.id)).length>vieux.length/2;
       for(const x of j.items){const k=x.col+S+x.id,v=val(k);vus.add(k);if(v?x.maj<DEBUT&&!mm(v,x.data):copie&&vieux.includes(x))sy.att[k]=x.data}
       for(const c in store)for(const i in store[c])if(!vus.has(c+S+i))sy.att[c+S+i]=null;
       sy.debut=0}
-    for(const x of j.items){const k=x.col+S+x.id;sy.cur=Math.max(sy.cur,x.maj);if((sy.su[k]||0)>=x.maj)continue;sy.su[k]=x.maj;
+    for(const x of j.items){const k=x.col+S+x.id;if((sy.su[k]||0)>=x.maj)continue;sy.su[k]=x.maj;
       const la=x.del?undefined:x.data;let v=la;
       if(k in sy.att){v=fusion(sy.att[k]===null?undefined:sy.att[k],val(k),la);if(mm(v,la))delete sy.att[k];else sy.att[k]=la===undefined?null:clone(la)}
       if(!mm(v,val(k))){met(k,clone(v));chg=true}}
@@ -71,8 +78,8 @@
     /* ajoute le contenu d'une sauvegarde ; à identifiant égal, le fichier remplace */
     importer(txt){
       const j=JSON.parse(txt),d=j&&j.app==="planner"&&j.data;let n=0;if(!obj(d))throw new Error("format");
-      for(const c of Object.keys(d)){if(!/^[a-z][A-Za-z0-9_]{1,40}$/.test(c)||!obj(d[c]))continue;
-        for(const id of Object.keys(d[c]))if(id!=="__proto__"&&obj(d[c][id])){poser(c+S+id,d[c][id]);n++}}
+      for(const c of Object.keys(d)){if(!/^[a-z][A-Za-z0-9_]{1,40}$/.test(c)||!obj(d[c])||VIEUX.includes(c)&&!NOM[c])continue;
+        for(const id of Object.keys(d[c]))if(id!=="__proto__"&&obj(d[c][id])){poser((NOM[c]||c)+S+id,d[c][id]);n++}}
       save();saveSy();notify();plan(300);return n}
   };
   if(sy.cle){mode="busy";setTimeout(tour,0)}
