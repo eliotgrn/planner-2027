@@ -1,5 +1,5 @@
 /* page et script de deux versions différentes (cache du navigateur) : on recharge la page neuve avant de rien afficher */
-const VER='17';
+const VER='18';
 if(document.documentElement.dataset.ver!==VER&&Date.now()-(sessionStorage.getItem('pl:maj')||0)>2e4){
  sessionStorage.setItem('pl:maj',Date.now());
  (async()=>{try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}try{await fetch(location.pathname,{cache:'reload'})}catch(e){}location.reload()})();
@@ -35,13 +35,13 @@ function tombe(e,d){if(e.d>d)return false;if(!e.r)return e.j&&e.df?d<=e.df:e.d==
  switch(e.r){case'j':return true;case'o':return wd(d)<5;case's':return n%7===0;case's2':return n%14===0;case'm':return d.slice(8)===e.d.slice(8);case'a':return d.slice(5)===e.d.slice(5)}return false}
 const occ=(d,all)=>[...vals('p_ev').filter(e=>e.c!=='salle'&&(all||!S.off.includes(e.c))&&tombe(e,d)),...(all||!S.off.includes('salle')?enEv(d):[]),...mrEv(d)].sort((a,b)=>a.s-b.s||b.e-a.e),heures=(d,all)=>occ(d,all).filter(e=>!e.j);
 function lanes(l){const o=[];let g=[],end=-1;const fl=()=>{const n=Math.max(0,...g.map(x=>x.k))+1;g.forEach(x=>o.push({...x,n}));g=[]};for(const e of l){if(e.s>=end&&g.length)fl();if(!g.length)end=-1;let k=0;while(g.some(x=>x.k===k&&x.e.e>e.s))k++;g.push({e,k});end=Math.max(end,e.e)}fl();return o}
-/* morning routine : jamais enregistrée comme événement, elle se déduit du réveil du jour et de la durée (md, en minutes),
+/* morning routine : jamais enregistrée comme événement, elle se déduit de son début du jour (ms, HH:MM, sans lien avec le réveil) et de la durée (md, en minutes),
    qui reste valable les jours suivants jusqu'à la prochaine durée choisie */
 const duree=d=>{const T=DB.tout('p_jours');let k='';for(const i in T)if(i<=d&&i>k&&T[i]?.md!=null)k=i;return k?T[k].md:0};
-const mrEv=d=>{const w=J(d).wake,m=w&&duree(d);return m?[{id:'mr:'+d,t:'Morning routine',c:'mr',d,j:false,s:mn(w),e:Math.min(1440,mn(w)+m),r:'j',l:'',n:'',ex:[]}]:[]};
-const poseMr=(d,m,wake)=>{const n=add(d,1),l=[['p_jours',d,{...J(d),wake,md:m}]];if(d<today()&&m!==duree(d)&&J(n).md==null)l.push(['p_jours',n,{...J(n),md:duree(n)}]);return l};
+const mrEv=d=>{const w=J(d).ms,m=w&&duree(d);return m?[{id:'mr:'+d,t:'Morning routine',c:'mr',d,j:false,s:mn(w),e:Math.min(1440,mn(w)+m),r:'j',l:'',n:'',ex:[]}]:[]};
+const poseMr=(d,m,ms)=>{const n=add(d,1),l=[['p_jours',d,{...J(d),ms,md:m}]];if(d<today()&&m!==duree(d)&&J(n).md==null)l.push(['p_jours',n,{...J(n),md:duree(n)}]);return l};
 const dur=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+two(m%60):'');
-const fMr=d=>{const m=duree(d);form('Morning routine',[['md','Durée en minutes','num'],['wake','Réveil, le '+F(d,{weekday:'long',day:'numeric',month:'long'}),'time']],{id:m,md:m||'',wake:J(d).wake||''},v=>{const x=Math.round(+v.md||0);if(x<0||x>720)return'Choisis une durée entre 1 et 720 minutes.';tx(poseMr(d,x,v.wake||''),x&&v.wake?`Morning routine : ${hm(mn(v.wake))} à ${hm(Math.min(1440,mn(v.wake)+x))}`:'Enregistré')},m?()=>tx(poseMr(d,0,J(d).wake||''),'Durée enlevée'):null,null,'Enlever')};
+const fMr=d=>{const m=duree(d),ms=J(d).ms||'';form('Morning routine',[['ms','Début, le '+F(d,{weekday:'long',day:'numeric',month:'long'}),'time'],['md','Durée en minutes','num']],{id:ms,md:m||'',ms},v=>{const x=Math.round(+v.md||0);if(x<0||x>720)return'Choisis une durée entre 1 et 720 minutes.';tx(poseMr(d,x,v.ms||''),x&&v.ms?`Morning routine : ${hm(mn(v.ms))} à ${hm(Math.min(1440,mn(v.ms)+x))}`:'Enregistré')},ms?()=>tx([['p_jours',d,{...J(d),ms:''}]],'Morning routine enlevée ce jour-là'):null,null,'Enlever')};
 const net=o=>{const x={...o};delete x.id;return x};
 /* appliquer une modification à : une seule date, les suivantes, toute la série */
 function change(e,on,v,scope){const o=net(e);
@@ -223,7 +223,7 @@ function day(){const d=S.day,auj=d===today(),j=J(d),L=heures(d,1),plein=occ(d,1)
  $('tasks').innerHTML=(T.map(tache).join('')||`<p class="empty">Rien à boucler ${auj?"aujourd'hui":'ce jour-là'}.</p>`)+(T.length<4&&suite.length?`<p class="sm mut" style="padding-top:12px">Ensuite</p>`+suite.map(tache).join(''):'');$('tn').textContent=T.length?`${fait} sur ${T.length}`:'';
  const rl=liste('rout'),ro={...j.rout};rl.forEach(x=>{if(estCompl(x))ro[x.i]=complOk(j)});const n=(l,o)=>l.filter(x=>o?.[x.i]).length;
  $('rout').innerHTML=tick(rl,'rout',ro);$('self').innerHTML=tick(liste('self'),'self',j.self||{});$('sup').innerHTML=liste('sup').map(x=>`<button data-k="sup" data-i="${esc(x.i)}" aria-pressed="${!!j.sup?.[x.i]}">${esc(x.t)}</button>`).join('');
- $('rn').textContent=n(rl,ro)+' sur '+rl.length;{const m=duree(d),e=mrEv(d)[0];$('mrd').innerHTML=`<span>${e?`${hm(e.s)} à ${hm(e.e)}`:m?'Ajoute ton réveil':'Combien de temps ?'}</span><b>${m?dur(m):'Durée'}</b>`}$('cn').textContent=n(liste('sup'),j.sup)+' sur '+liste('sup').length;$('rb').innerHTML=rl.map((_,i)=>`<i class="${i<n(rl,ro)?'on':''}"></i>`).join('');$('hide').textContent=cache()?'Afficher':'Masquer';
+ $('rn').textContent=n(rl,ro)+' sur '+rl.length;{const m=duree(d),e=mrEv(d)[0];$('mrd').innerHTML=`<span>${e?`${hm(e.s)} à ${hm(e.e)}`:m?'À quelle heure ?':'Début et durée'}</span><b>${m?dur(m):'Choisir'}</b>`}$('cn').textContent=n(liste('sup'),j.sup)+' sur '+liste('sup').length;$('rb').innerHTML=rl.map((_,i)=>`<i class="${i<n(rl,ro)?'on':''}"></i>`).join('');$('hide').textContent=cache()?'Afficher':'Masquer';
  const reste=T.length-fait,sea=seance(d),pr=auj&&L.find(e=>e.s>t);
  $('lead').textContent=(auj?cap(long(d))+'. ':'')+(reste?pl(reste,'tâche')+' à boucler':T.length?'Tout est bouclé':'Aucune tâche à boucler')+(sea&&!sea.passee?', séance '+(sea.faite||!sea.h?etS(sea):'à '+hm(sea.h[0])):'')+(pr&&pr.c!=='salle'?`. Ensuite : ${pr.t} à ${hm(pr.s)}.`:'.');
  lit($('tor'),i=>sea?.faite&&sea.mus.includes(i)?1:0,i=>sea?.mus.includes(i));$('torT').textContent=sea?.mus.length?nomS(sea):sea?'Séance à remplir':'Noter ma séance';$('torS').textContent=sea?cap(etS(sea))+(sea.h&&!sea.faite?', '+hm(sea.h[0]):''):'Choisis tes muscles';life(j)}
@@ -263,7 +263,7 @@ $('cal').addEventListener('touchmove',e=>{if(drag?.on)e.preventDefault()},{passi
 addEventListener('pointermove',e=>{const g=drag;if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.X,dy=e.clientY-g.Y;if(!g.on){if(Math.hypot(dx,dy)<6)return;if(g.t){clearTimeout(g.t);drag=null;return}g.on=true;g.b.classList.add('drag')}
  const q=Math.round(dy/PX/15)*15,len=g.x.e-g.x.s;if(g.rs){g.e=Math.min(1440,Math.max(g.x.s+15,g.x.e+q))}else{g.s=Math.max(0,Math.min(1440-len,g.x.s+q));g.e=g.s+len;const c=[...document.querySelectorAll('.col')].find(c=>{const r=c.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<r.right});if(c&&c!==g.b.parentNode){c.append(g.b);g.day=c.dataset.col}}
  g.b.style.top=g.s*PX+'px';g.b.style.height=Math.max(24,(g.e-g.s)*PX-2)+'px';g.b.querySelector('small').textContent=hm(g.s)+' à '+hm(g.e)});
-const fin=ok=>{const g=drag;drag=null;if(!g)return;clearTimeout(g.t);if(!g.on)return;ate=Date.now();if(ok&&(g.s!==g.x.s||g.e!==g.x.e||g.day!==g.b.dataset.on))g.x.c==='mr'?g.day!==g.x.d?(cal(),dire('Elle suit ton réveil : change-le ce jour-là')):tx(poseMr(g.x.d,g.e-g.s,hm(g.s)),`Morning routine : ${hm(g.s)} à ${hm(g.e)}`):g.x.c==='salle'?deplace(g.x.d,g.day,g.s,g.e):tx(change(g.x,g.b.dataset.on,{...net(g.x),d:g.day,s:g.s,e:g.e},'un'),`${g.x.t} : ${court(g.day)}, ${hm(g.s)}${g.x.r?' (cette date seulement)':''}`);else cal()};
+const fin=ok=>{const g=drag;drag=null;if(!g)return;clearTimeout(g.t);if(!g.on)return;ate=Date.now();if(ok&&(g.s!==g.x.s||g.e!==g.x.e||g.day!==g.b.dataset.on))g.x.c==='mr'?g.day!==g.x.d?(cal(),dire('Choisis plutôt son début ce jour-là')):tx(poseMr(g.x.d,g.e-g.s,hm(g.s)),`Morning routine : ${hm(g.s)} à ${hm(g.e)}`):g.x.c==='salle'?deplace(g.x.d,g.day,g.s,g.e):tx(change(g.x,g.b.dataset.on,{...net(g.x),d:g.day,s:g.s,e:g.e},'un'),`${g.x.t} : ${court(g.day)}, ${hm(g.s)}${g.x.r?' (cette date seulement)':''}`);else cal()};
 addEventListener('pointerup',()=>fin(true));addEventListener('pointercancel',()=>fin(false));
 $('cal').onclick=e=>{if(Date.now()-ate<300)return;const v=e.target.closest('.ev'),c=e.target.closest('.col'),d=e.target.closest('[data-day]'),m=e.target.closest('[data-mois]'),z=e.target.closest('[data-zz]');if(z)fZz(z.dataset.zz);else if(v)ouvre(v.dataset.ev,v.dataset.on);else if(m){S.pd=m.dataset.mois;S.pv='mois';cal()}else if(d){S.pd=d.dataset.day;S.pv='jour';cal()}else if(c)neuf(c.dataset.col,Math.min(1380,Math.floor((e.clientY-c.getBoundingClientRect().top)/PX/30)*30))};
 
