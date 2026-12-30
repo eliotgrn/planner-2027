@@ -9,7 +9,7 @@ Sur le compte : table `items(uid, col, id, data, maj, del)`, un document JSON pa
 | `p_ev` | libre | Événement : `t` titre, `c` espace, `d` jour, `s`/`e` minutes depuis minuit, `j` journée entière, `df` dernier jour, `r` répétition (`''`, `j` jour, `o` jours ouvrés, `s` semaine, `s2` deux semaines, `m` mois, `a` an), `fin` dernière date, `ex` dates sautées, `l` lieu, `n` notes |
 | `p_taches` | libre | `t`, `c`, `d` échéance, `pr` prioritaire, `p` projet, `n` notes, `f` date de fin, `at` création |
 | `p_projets` | libre | `t`, `c`, `n`, `et` étapes `[{t,f}]`, `at` |
-| `p_jours` | AAAA-MM-JJ | `rout`, `sup`, `self` (`{id:1}`), `wake`, `sleep` h, `water` L, `steps`, `screen` HH:MM, `read` pages, `mood`, `en`, `good`, `mus` indices des muscles, `gym` heure de validation, `run` `{km,mn}` |
+| `p_jours` | AAAA-MM-JJ | `rout`, `sup`, `self` (`{id:1}`), `wake`, `sleep` h, `water` L, `steps`, `screen` HH:MM, `read` pages, `mood`, `en`, `good` (ancien champ, plus affiché), `mus` indices des muscles, `gym` heure de validation, `run` `{km,mn}` |
 | `p_bilans` | lundi | `bien`, `mieux`, `cap` |
 | `p_listes` | `rout`, `sup`, `self`, `esp` | `{l:[{i,t,k}]}` : id, texte, couleur |
 | `p_reglages` | `moi`, `plan` | prénom et décor ; plan d'argent `{goal, weeks:[{w,sun,par,pay,budget}]}` |

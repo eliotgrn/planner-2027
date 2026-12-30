@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#070c13">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Planner">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@200..700&display=swap"><link rel="stylesheet" href="style.css?v=7"></head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@200..700&display=swap"><link rel="stylesheet" href="style.css?v=8"></head>
 <body>
 <div id="bg" aria-hidden="true"></div><div id="veil"></div>
 <header><b id="hd"></b><button id="sync"><i></i><span></span></button></header>
@@ -14,7 +14,7 @@
 <div class="row"><section class="card gl"><div class="top"><h2>Priorités</h2><span class="sm mut" id="tn"></span></div><div id="tasks"></div><button class="sm mut" data-new="t" style="min-height:44px;text-align:left">Ajouter une tâche</button></section>
 <button class="card gl torso" id="tor" data-v="salle"></button>
 <section class="card gl"><div class="top"><h2>Routine du matin</h2><span class="sm mut" id="rn"></span></div><div class="prog" id="rb"></div><div id="rout"></div></section>
-<section class="card gl"><div class="top"><h2>Devenir meilleur</h2><button class="sm mut" id="hide" style="min-height:32px"></button></div><div id="self"></div><input class="line" id="good" aria-label="Le bien que j'ai fait aujourd'hui" placeholder="Qui as-tu rendu heureux ?"><div class="top" style="margin-top:6px"><h2>Compléments</h2><span class="sm mut" id="cn"></span></div><div class="chips" id="sup"></div></section></div>
+<section class="card gl"><div class="top"><h2>Devenir meilleur</h2><button class="sm mut" id="hide" style="min-height:32px"></button></div><div id="self"></div><div class="top" style="margin-top:6px"><h2>Compléments</h2><span class="sm mut" id="cn"></span></div><div class="chips" id="sup"></div></section></div>
 <section class="life gl" id="life" aria-label="Hygiène de vie"></section></main>
 
 <main id="planning" hidden><section class="ph"><h1 id="pt"></h1><button class="pill rnd gl" id="pp" aria-label="Période précédente">‹</button><button class="pill rnd gl" id="pn" aria-label="Période suivante">›</button><button class="pill gl" id="p0">Aujourd'hui</button><div class="seg gl" id="pm" role="group" aria-label="Vue"></div><button class="pill rnd gl" id="ps" aria-label="Rechercher"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="display:block;margin:auto"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg></button><button class="pill w" id="pa" aria-label="Nouvel événement">Nouveau</button></section><input class="fld gl" id="pq" placeholder="Rechercher un événement ou une tâche" aria-label="Rechercher" style="margin-bottom:12px" hidden><div class="chips leg" id="leg"></div><section class="gl" id="cal"></section></main>
@@ -33,6 +33,6 @@
 <div id="gate" hidden><form class="gl" id="gf"><h1>Planner 2027</h1><p class="mut" id="gn">Connecte-toi pour retrouver tes données sur tous tes appareils. Même e-mail et même mot de passe que ton appli Finance.</p><input class="fld" id="gm" type="email" autocomplete="username" placeholder="E-mail" aria-label="E-mail" required><input class="fld" id="gc" autocomplete="off" autocapitalize="characters" placeholder="Code" aria-label="Code" required hidden disabled><input class="fld" id="gp" type="password" autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe" required><button class="pill w" id="gb">Me connecter</button><p class="sm" id="ge" role="alert"></p><button class="pill" type="button" id="gx">J'ai un code</button><button class="pill" type="button" id="g0">Plus tard</button></form></div><input type="file" id="fi" accept=".json,application/json" hidden>
 <div class="undo gl" id="undo" role="status" hidden><span id="ut"></span><button class="pill" id="ub">Annuler</button></div>
 <nav class="gl" aria-label="Écrans" id="nav"></nav>
-<script src="corps.js?v=7"></script><script src="store.js?v=7"></script><script src="app.js?v=7"></script>
+<script src="corps.js?v=8"></script><script src="store.js?v=8"></script><script src="app.js?v=8"></script>
 <script>navigator.serviceWorker&&navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{})</script>
 </body></html>

@@ -126,7 +126,7 @@ function day(){const d=S.day,auj=d===today(),j=J(d),L=heures(d,1),plein=occ(d,1)
  $('tasks').innerHTML=(T.map(tache).join('')||`<p class="empty">Rien à boucler ${auj?"aujourd'hui":'ce jour-là'}.</p>`)+(T.length<4&&suite.length?`<p class="sm mut" style="padding-top:12px">Ensuite</p>`+suite.map(tache).join(''):'');$('tn').textContent=T.length?`${fait} sur ${T.length}`:'';
  const rl=liste('rout'),ro={...j.rout};rl.forEach(x=>{if(estCompl(x))ro[x.i]=complOk(j)});const n=(l,o)=>l.filter(x=>o?.[x.i]).length;
  $('rout').innerHTML=tick(rl,'rout',ro);$('self').innerHTML=tick(liste('self'),'self',j.self||{});$('sup').innerHTML=liste('sup').map(x=>`<button data-k="sup" data-i="${esc(x.i)}" aria-pressed="${!!j.sup?.[x.i]}">${esc(x.t)}</button>`).join('');
- $('rn').textContent=n(rl,ro)+' sur '+rl.length;$('cn').textContent=n(liste('sup'),j.sup)+' sur '+liste('sup').length;$('rb').innerHTML=rl.map((_,i)=>`<i class="${i<n(rl,ro)?'on':''}"></i>`).join('');$('hide').textContent=cache()?'Afficher':'Masquer';if(document.activeElement!==$('good'))$('good').value=j.good||'';
+ $('rn').textContent=n(rl,ro)+' sur '+rl.length;$('cn').textContent=n(liste('sup'),j.sup)+' sur '+liste('sup').length;$('rb').innerHTML=rl.map((_,i)=>`<i class="${i<n(rl,ro)?'on':''}"></i>`).join('');$('hide').textContent=cache()?'Afficher':'Masquer';
  const reste=T.length-fait,sea=L.find(e=>e.c==='salle'&&(!auj||e.e>t)),pr=auj&&L.find(e=>e.s>t);
  $('lead').textContent=(auj?cap(long(d))+'. ':'')+(reste?pl(reste,'tâche')+' à boucler':T.length?'Tout est bouclé':'Aucune tâche à boucler')+(j.gym?', séance faite':sea?', séance à '+hm(sea.s):'')+(pr&&pr!==sea?`. Ensuite : ${pr.t} à ${hm(pr.s)}.`:'.');
  lit($('tor'),i=>j.mus?.includes(i)?1:0);$('torT').textContent=j.gym?'Séance faite':sea?'Séance à '+hm(sea.s):'Noter ma séance';$('torS').textContent=j.mus?.length?j.mus.map(i=>M[i]).join(', '):'Choisis tes muscles';life(j)}
@@ -138,7 +138,6 @@ function life(L){const v=(x,f)=>x==null||x===''?'<span class="nil">–</span>':f
  lv=Math.min(92,(L.water||0)*32);const w=$('life').querySelector('.wave');w.offsetHeight;w.style.setProperty('--lv',lv+'%')}
 $('life').onchange=e=>{const k=e.target.dataset.l;if(k)setJ(S.day,{[k]:k==='steps'?num(e.target.value.replace(/\D/g,''))||'':e.target.value})};
 $('life').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
-$('good').onchange=e=>setJ(S.day,{good:e.target.value.trim()});
 
 /* ---------- planning ---------- */
 let sale=false,drag=null,scroll0=380,ate=0;
