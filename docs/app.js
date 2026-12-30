@@ -1,5 +1,5 @@
 /* page et script de deux versions différentes (cache du navigateur) : on recharge la page neuve avant de rien afficher */
-const VER='13';
+const VER='14';
 if(document.documentElement.dataset.ver!==VER&&Date.now()-(sessionStorage.getItem('pl:maj')||0)>2e4){
  sessionStorage.setItem('pl:maj',Date.now());
  (async()=>{try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}try{await fetch(location.pathname,{cache:'reload'})}catch(e){}location.reload()})();
