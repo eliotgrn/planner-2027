@@ -1,6 +1,6 @@
 // Une version = un lot de fichiers complet, servi tel quel, en ligne comme hors connexion.
 // À chaque mise à jour, changer le numéro à quatre endroits : ici, data-ver et ?v= dans index.html, VER dans app.js (tests/version.mjs vérifie).
-const N="26",V="planner-v"+N,F=["./","style.css","store.js","app.js","corps.js","manifest.webmanifest","icon-192.png","aube.jpg","jour.jpg","soir.jpg","nuit.jpg"];
+const N="27",V="planner-v"+N,F=["./","style.css","store.js","app.js","corps.js","manifest.webmanifest","icon-192.png","aube.jpg","jour.jpg","soir.jpg","nuit.jpg"];
 addEventListener("install",e=>e.waitUntil((async()=>{
   const R=await Promise.all(F.map(async x=>{const r=await fetch(x,{cache:"reload"});if(!r.ok)throw Error(x);return[x,r]}));
   const txt=x=>R.find(r=>r[0]===x)[1].clone().text(); // lot mélangé pendant une publication : on garde l'ancien et on réessaie plus tard

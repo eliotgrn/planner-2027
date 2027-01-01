@@ -176,3 +176,8 @@ dialog.gl::before{z-index:3;pointer-events:none}
 .neuve{flex:0 0 190px;min-height:112px;border-radius:26px;border:1px dashed rgba(255,255,255,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--mut)}.neuve i{font-style:normal;font-weight:200;font-size:30px;line-height:1}
 [data-ta],.colh{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.fant{opacity:.28}.fant .fant{opacity:1}.vol{position:fixed;z-index:60;pointer-events:none;margin:0;padding:6px 14px;border:0!important;border-radius:18px;background:rgba(34,44,66,.96);box-shadow:0 20px 50px rgba(0,0,0,.55),inset 0 0 0 1.5px var(--ac);transform:rotate(1.2deg) scale(1.03)}
 @media(max-width:700px){.kol{flex:0 0 84vw}.neuve{flex:0 0 150px}.brd .kol:only-of-type{flex:0 0 84vw}}
+
+/* planning : blocs courts, à leur vraie hauteur ; la zone à toucher dépasse un peu */
+.ev.pt,.wk7 .ev.pt{overflow:visible;padding-block:0;border-radius:6px;justify-content:center;font-size:var(--f);line-height:1.1}
+.ev.pt b{display:block;white-space:nowrap;text-overflow:ellipsis;min-width:0}.ev.pt::after{content:"";position:absolute;inset:-6px 0 0}
+.ev.pt u{bottom:-7px}.ev.mi b{visibility:hidden}
