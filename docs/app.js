@@ -1,5 +1,5 @@
 /* page et script de deux versions différentes (cache du navigateur) : on recharge la page neuve avant de rien afficher */
-const VER='28';
+const VER='29';
 if(document.documentElement.dataset.ver!==VER&&Date.now()-(sessionStorage.getItem('pl:maj')||0)>2e4){
  sessionStorage.setItem('pl:maj',Date.now());
  (async()=>{try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}try{await fetch(location.pathname,{cache:'reload'})}catch(e){}location.reload()})();
@@ -39,13 +39,19 @@ function lanes(l){const o=[];let g=[],end=-1;const fl=()=>{const n=Math.max(0,..
    qui reste valable les jours suivants jusqu'à la prochaine durée choisie */
 const duree=d=>{const T=DB.tout('p_jours');let k='';for(const i in T)if(i<=d&&i>k&&T[i]?.md!=null)k=i;return k?T[k].md:0};
 const mrEv=d=>{const w=J(d).ms,m=w&&duree(d);return m?[{id:'mr:'+d,t:'Morning routine',c:'mr',d,j:false,s:mn(w),e:Math.min(1440,mn(w)+m),r:'j',l:'',n:'',ex:[]}]:[]};
-const poseMr=(d,m,ms)=>{const n=add(d,1),l=[['p_jours',d,{...J(d),ms,md:m}]];if(d<today()&&m!==duree(d)&&J(n).md==null)l.push(['p_jours',n,{...J(n),md:duree(n)}]);return l};
+/* mf = fin entrée à la main ce jour-là : début et fin donnent alors la durée, dans n'importe quel ordre */
+const poseMr=(d,m,ms,mf='')=>{const n=add(d,1),l=[['p_jours',d,{...J(d),ms,md:m,mf}]];if(d<today()&&m!==duree(d)&&J(n).md==null)l.push(['p_jours',n,{...J(n),md:duree(n)}]);return l};
 const dur=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+two(m%60):'');
-/* début, fin et durée se répondent : changer le début garde la durée, changer la fin ou la durée garde le début */
-const finMr=(d,ms=J(d).ms,m=duree(d))=>ms&&m?hm(Math.min(1439,mn(ms)+m)):'';
-function saisieMr(d,k,v){const j=J(d),m=duree(d);if(k==='ms')return DB.ecrire(poseMr(d,m,v));
- if(k==='md'){const x=Math.round(num(v)||0);if(x<0||x>720)return dire('Choisis une durée entre 1 et 720 minutes');return DB.ecrire(poseMr(d,x,j.ms||''))}
- if(!v)return m?DB.ecrire(poseMr(d,0,j.ms||'')):0;if(!j.ms)return m&&mn(v)-m>=0?DB.ecrire(poseMr(d,m,hm(mn(v)-m))):dire('Entre aussi le début');const x=mn(v)-mn(j.ms);if(x<=0||x>720)return dire('La fin doit être après le début');DB.ecrire(poseMr(d,x,j.ms))}
+/* début, fin et durée se répondent. Sans fin entrée ce jour-là, le début garde la durée habituelle */
+const finMr=(d,ms=J(d).ms,m=duree(d))=>ms&&m?hm(Math.min(1439,mn(ms)+m)):J(d).mf||'';
+let mr0=null; /* valeurs au moment où le champ s'ouvre : la molette de l'iPhone envoie chaque heure survolée */
+function saisieMr(d,k,v){const j=mr0||{...J(d),m:duree(d)},m=j.m,ms=j.ms||'',mf=j.mf||'',ecart=(a,z)=>{const x=mn(z)-mn(a);return x>0&&x<=720?x:0};
+ if(k==='md'){const x=Math.round(num(v)||0);if(x<0||x>720)return'Choisis une durée entre 1 et 720 minutes';DB.ecrire(poseMr(d,x,ms))}
+ else if(k==='ms'){const x=v&&mf&&ecart(v,mf);DB.ecrire(x?poseMr(d,x,v,mf):poseMr(d,m,v,v?'':mf))}
+ else if(!v)DB.ecrire(poseMr(d,ms?0:m,ms));
+ else if(!ms)DB.ecrire(poseMr(d,m,'',v));
+ else{const x=ecart(ms,v);if(!x)return'La fin doit être après le début';DB.ecrire(poseMr(d,x,ms,v))}}
+const phraseMr=d=>mrEv(d)[0]?'Dans ton planning de '+hm(mrEv(d)[0].s)+' à '+hm(mrEv(d)[0].e)+'.':J(d).mf&&!J(d).ms?'Entre aussi le début.':J(d).ms?'Entre aussi la fin ou la durée.':'Entre le début : elle se met dans ton planning.';
 const fMr=d=>{const m=duree(d),ms=J(d).ms||'';form('Morning routine',[['ms','Début, le '+F(d,{weekday:'long',day:'numeric',month:'long'}),'time','req'],['fin','Fin','time','req']],{id:ms,ms,fin:finMr(d)},v=>{if(!v.ms||!v.fin)return'Entre le début et la fin.';const x=mn(v.fin)-mn(v.ms);if(x<=0||x>720)return'La fin doit être après le début.';tx(poseMr(d,x,v.ms),`Morning routine : ${v.ms} à ${v.fin}`)},ms?()=>tx([['p_jours',d,{...J(d),ms:''}]],'Morning routine enlevée ce jour-là'):null,null,'Enlever')};
 const net=o=>{const x={...o};delete x.id;return x};
 /* appliquer une modification à : une seule date, les suivantes, toute la série */
@@ -249,7 +255,7 @@ function day(){const d=S.day,auj=d===today(),j=J(d),L=heures(d,1),plein=occ(d,1)
  $('tasks').innerHTML=(T.map(tache).join('')||`<p class="empty">Rien à boucler ${auj?"aujourd'hui":'ce jour-là'}.</p>`)+(T.length<4&&suite.length?`<p class="sm mut" style="padding-top:12px">Ensuite</p>`+suite.map(tache).join(''):'')+(rest.length>(T.length<4?suite.length:0)?`<button class="sm mut" data-act="taches" style="min-height:44px;text-align:left">Voir toutes mes tâches (${tt.filter(x=>!x.f).length})</button>`:'');$('tn').textContent=T.length?`${fait} sur ${T.length}`:'';
  const rl=liste('rout'),ro=j.rout||{};const n=(l,o)=>l.filter(x=>o?.[x.i]).length;
  $('rout').innerHTML=tick(rl,'rout',ro);$('self').innerHTML=tick(liste('self'),'self',j.self||{});$('sup').innerHTML=liste('sup').map(x=>`<button data-k="sup" data-i="${esc(x.i)}" aria-pressed="${!!j.sup?.[x.i]}">${esc(x.t)}</button>`).join('');
- $('rn').textContent=n(rl,ro)+' sur '+rl.length;$('mrd').innerHTML=[['ms','Début','time',j.ms||''],['fin','Fin','time',finMr(d)],['md','Minutes','text',duree(d)||'']].map(([k,l,ty,v])=>`<label class="${v?'':'vd'}"><span>${l}</span><input type="${ty}" ${k==='md'?'inputmode="numeric" placeholder="–"':''} data-mr="${k}" value="${v}"></label>`).join('')+`<p class="sm mut">${mrEv(d)[0]?'Dans ton planning de '+hm(mrEv(d)[0].s)+' à '+hm(mrEv(d)[0].e)+'.':'Entre le début : elle se met dans ton planning.'}</p>`;heuresVides($('mrd'));$('cn').textContent=n(liste('sup'),j.sup)+' sur '+liste('sup').length;$('rb').innerHTML=rl.map((_,i)=>`<i class="${i<n(rl,ro)?'on':''}"></i>`).join('');$('hide').textContent=cache()?'Afficher':'Masquer';
+ $('rn').textContent=n(rl,ro)+' sur '+rl.length;$('mrd').innerHTML=[['ms','Début','time',j.ms||''],['fin','Fin','time',finMr(d)],['md','Minutes','text',duree(d)||'']].map(([k,l,ty,v])=>`<label class="${v?'':'vd'}"><span>${l}</span><input type="${ty}" ${k==='md'?'inputmode="numeric" placeholder="–"':''} data-mr="${k}" value="${v}"></label>`).join('')+`<p class="sm mut">${phraseMr(d)}</p>`;heuresVides($('mrd'));$('cn').textContent=n(liste('sup'),j.sup)+' sur '+liste('sup').length;$('rb').innerHTML=rl.map((_,i)=>`<i class="${i<n(rl,ro)?'on':''}"></i>`).join('');$('hide').textContent=cache()?'Afficher':'Masquer';
  const reste=T.length-fait,sea=seance(d),pr=auj&&L.find(e=>e.s>t);
  $('lead').textContent=(auj?cap(long(d))+'. ':'')+(reste?pl(reste,'tâche')+' à boucler':T.length?'Tout est bouclé':'Aucune tâche à boucler')+(sea&&!sea.passee?', séance '+(sea.faite||!sea.h?etS(sea):'à '+hm(sea.h[0])):'')+(pr&&pr.c!=='salle'?`. Ensuite : ${pr.t} à ${hm(pr.s)}.`:'.');
  lit($('tor'),i=>sea?.faite&&sea.mus.includes(i)?1:0,i=>sea?.mus.includes(i));$('torT').textContent=sea?.mus.length?nomS(sea):sea?'Séance à remplir':'Noter ma séance';$('torS').textContent=sea?cap(etS(sea))+(sea.h&&!sea.faite?', '+hm(sea.h[0]):''):'Choisis tes muscles';life(j)}
@@ -261,7 +267,11 @@ function life(L){const v=(x,f)=>x==null||x===''?'<span class="nil">–</span>':f
  fv=(k,l)=>`<div><span class="l">${l}</span><strong>${v(L[k],x=>x+'<small>sur 5</small>')}</strong><span class="five">${[1,2,3,4,5].map(n=>`<button data-f="${k}" data-n="${n}" aria-label="${l} ${n} sur 5" class="${n<=L[k]?'on':''}" style="--h:${n}"></button>`).join('')}</span></div>`;
  $('life').innerHTML=inp('wake','Réveil','time')+`<div><span class="l">Sommeil</span><strong>${v(sommeil(S.day),x=>{const m=Math.round(x*60);return Math.floor(m/60)+'<small>h</small>'+(m%60?' '+two(m%60):'')})}</strong><span class="nuit"><button data-act="nuit">${sommeil(S.day)==null?'Coucher et réveil':'Corriger'}</button></span></div>`+st('water','Eau',v(L.water,x=>nb(x,2)+'<small>L</small>'),`<span class="wave" style="--lv:${lv}%"></span>`)+inp('steps','Pas','text','–')+inp('screen',"Temps d'écran",'time')+st('read','Lecture',v(L.read,x=>x+'<small>pages</small>'))+fv('mood','Humeur')+fv('en','Énergie')+inp('kg','Poids (kg)','text','–',ecartKg(S.day,L.kg));heuresVides($('life'));
  lv=Math.min(92,(L.water||0)*32);const w=$('life').querySelector('.wave');w.offsetHeight;w.style.setProperty('--lv',lv+'%')}
-$('mrd').onchange=e=>{const k=e.target.dataset.mr;if(k)saisieMr(S.day,k,e.target.value)};$('mrd').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+$('mrd').onchange=e=>{const k=e.target.dataset.mr,d=S.day;if(!k)return;const faux=saisieMr(d,k,e.target.value),z=$('mrd');
+ /* les deux autres cases suivent tout de suite, même si le choix de l'heure est encore ouvert */
+ const V={ms:J(d).ms||'',fin:finMr(d),md:duree(d)||''};for(const x of z.querySelectorAll('[data-mr]'))if(x!==e.target||!faux&&x!==document.activeElement){x.value=V[x.dataset.mr];const c=x.parentNode.querySelector('.vid');if(c)c.hidden=!x.value}
+ z.querySelector('p').textContent=faux?faux+'.':phraseMr(d);if(faux)sale=true};
+$('mrd').addEventListener('focusin',e=>{if(e.target.dataset.mr)mr0={...J(S.day),m:duree(S.day)}});$('mrd').addEventListener('focusout',()=>{mr0=null});$('mrd').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 $('life').onchange=e=>{const k=e.target.dataset.l;if(k==='kg'){const x=num(e.target.value);if(e.target.value.trim()&&!(x>=20&&x<=400)){dire('Entre un poids entre 20 et 400 kg');return day()}return setJ(S.day,{kg:x||''})}if(k)setJ(S.day,{[k]:k==='steps'?num(e.target.value.replace(/\D/g,''))||'':e.target.value})};
 $('life').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 
