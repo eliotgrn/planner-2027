@@ -9,7 +9,8 @@
   const lis=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
   store=lis(KEY);if(!obj(store))store={};
   /* cle = session, cur = dernière version reçue, su = version connue par élément, att = à envoyer avec l'état d'avant */
-  const neuf=()=>({cle:"",cur:0,su:{},att:{},debut:0});sy=lis(SK);if(!obj(sy))sy=neuf();
+  /* qui = numéro du compte auquel appartiennent les données de l'appareil */
+  const neuf=()=>({cle:"",qui:0,cur:0,su:{},att:{},debut:0});sy=lis(SK);if(!obj(sy))sy=neuf();
   const ecr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));plein=false}catch(e){plein=true}},save=()=>ecr(KEY,store),saveSy=()=>ecr(SK,sy);
   const notify=()=>listeners.forEach(f=>{try{f()}catch(e){}});
   addEventListener("storage",e=>{if(e.key===KEY){store=lis(KEY)||{};notify()}if(e.key===SK)sy=lis(SK)||neuf()});
@@ -35,7 +36,7 @@
     const r=await fetch(API+route,{method:meth,cache:"no-store",headers:{...(sy.cle?{authorization:"Bearer "+sy.cle}:{}),...(body?{"content-type":"application/json"}:{})},body:body&&JSON.stringify(body)});
     const j=await r.json();if(!j.ok)throw{code:j.err};return j}
   async function tirer(){
-    const cle=sy.cle,j=await api("GET","/sync?depuis="+sy.cur);if(sy.cle!==cle)return;let chg=false;for(const x of j.items)sy.cur=Math.max(sy.cur,x.maj);j.items=j.items.filter(x=>x.col.startsWith("p_"));
+    const cle=sy.cle,j=await api("GET","/sync?depuis="+sy.cur);if(sy.cle!==cle)return;if(j.qui)sy.qui=j.qui;let chg=false;for(const x of j.items)sy.cur=Math.max(sy.cur,x.maj);j.items=j.items.filter(x=>x.col.startsWith("p_"));
     if(sy.debut){ /* première liaison : ce qui est déjà sur l'appareil est gardé et complète le compte */
       const vus=new Set(),vieux=j.items.filter(x=>x.maj<DEBUT&&!x.del&&x.col.startsWith("p_")),copie=vieux.length>0&&vieux.filter(x=>val(x.col+S+x.id)).length>vieux.length/2;
       for(const x of j.items){const k=x.col+S+x.id,v=val(k);vus.add(k);if(v?x.maj<DEBUT&&!mm(v,x.data):copie&&vieux.includes(x))sy.att[k]=x.data}
@@ -62,9 +63,13 @@
   setInterval(()=>{if(!document.hidden)tour()},10000);
   document.addEventListener("visibilitychange",()=>tour());addEventListener("online",()=>tour());addEventListener("pageshow",()=>tour());
 
-  async function entrer(route,body){const j=await api("POST",route,body);sy={...neuf(),cle:j.cle,debut:1};saveSy();pub("busy");await tour()}
+  /* si l'appareil contient encore les données d'un autre compte, elles ne passent jamais dans le nouveau */
+  async function entrer(route,body){
+    const reste=sy.qui&&Object.keys(sy.att).length>0;if(reste&&route==="/inscription")throw{code:"autre"};
+    const j=await api("POST",route,body);if(sy.qui&&j.qui!==sy.qui){if(reste)throw{code:"autre"};store={};save();notify()}
+    sy={...neuf(),cle:j.cle,qui:j.qui||0,debut:1};saveSy();pub("busy");await tour()}
   window.SYNC={relie:()=>!!sy.cle,mode:()=>mode,abonner(f){subs.add(f)},maintenant:tour,
-    connexion:(email,mdp)=>entrer("/connexion",{email,mdp}),motdepasse:(code,mdp)=>entrer("/motdepasse",{code,mdp}),
+    connexion:(email,mdp)=>entrer("/connexion",{email,mdp}),inscription:(email,mdp)=>entrer("/inscription",{email,mdp}),motdepasse:(code,mdp)=>entrer("/motdepasse",{code,mdp}),
     async deconnexion(){await tour();if(Object.keys(sy.att).length||mode!=="ok")throw{code:"attente"};await api("POST","/deconnexion");store={};sy=neuf();save();saveSy();pub("");notify()}};
   window.DB={
     tout:c=>store[c]||{},
