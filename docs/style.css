@@ -181,3 +181,13 @@ dialog.gl::before{z-index:3;pointer-events:none}
 .ev.pt,.wk7 .ev.pt{overflow:visible;padding-block:0;border-radius:6px;justify-content:center;font-size:var(--f);line-height:1.1}
 .ev.pt b{display:block;white-space:nowrap;text-overflow:ellipsis;min-width:0}.ev.pt::after{content:"";position:absolute;inset:-6px 0 0}
 .ev.pt u{bottom:-7px}.ev.mi b{visibility:hidden}
+
+/* croix pour effacer une heure */
+.hr{position:relative;display:block}.hr input{width:100%}.vid{position:absolute;right:4px;top:50%;translate:0 -50%;width:36px;height:36px;border-radius:50%;font-size:19px;font-weight:300;line-height:1;color:var(--mut);display:grid;place-items:center}.vid[hidden]{display:none}.vid::before{content:"";position:absolute;inset:6px;border-radius:50%;background:rgba(255,255,255,.1);z-index:-1}
+#mrd label{position:relative}#mrd .hr,.life .hr{position:static}#mrd .vid{top:-3px;right:-4px;translate:none}#mrd .vid::before{inset:7px}.life .vid{top:auto;right:auto;left:16px;bottom:14px;width:40px;translate:none}.life .vid::before{inset:0;border-radius:18px;background:rgba(255,255,255,.11)}.life .vid{color:var(--ink)}
+/* neuf notes du jour, poids compris */
+.life{grid-template-columns:repeat(9,1fr)}.life>div>.sm{align-self:end;font-size:12.5px;line-height:1.3}
+@media(min-width:1081px) and (max-width:1300px){.life>div{padding-inline:12px 10px}.life .vid{left:12px}}
+@media(max-width:1080px){.life{grid-template-columns:repeat(6,1fr)}.life>div{grid-column:span 2;border-left:1px solid var(--line)!important;border-top:1px solid var(--line)!important}.life>div:nth-child(3n+1){border-left:0!important}.life>div:nth-child(-n+3){border-top:0!important}}
+@media(max-width:700px){.life{grid-template-columns:1fr 1fr}.life>div{grid-column:auto;border-left:1px solid var(--line)!important;border-top:1px solid var(--line)!important}.life>div:nth-child(odd){border-left:0!important}.life>div:nth-child(-n+2){border-top:0!important}.life>div:nth-child(3){border-top:1px solid var(--line)!important}.life>div:last-child{grid-column:1/-1;min-height:0}}
+.stat div:last-child:nth-child(4n+1){grid-column:1/-1}
